@@ -4,7 +4,7 @@
 
 英語の語彙学習Webアプリです。自分の英語学習のために開発しました。間隔反復（SRS）による復習管理と3Dフリップカードで、効率よく単語を覚えられるようにしています。PWA対応でオフラインでも動作し、スマートフォンにインストールできます。
 
-- **デモ: https://flashcard-english-master.netlify.app**
+- **デモ: https://english-flashcard-app-six.vercel.app**
 - GitHub Pages: https://nghiamarzc05-hue.github.io/english-flashcard-app/
 
 ### 機能
