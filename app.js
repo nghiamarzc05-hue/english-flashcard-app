@@ -324,12 +324,14 @@ function initDOM() {
         customDeckTitle: document.getElementById('customDeckTitle'),
         customDeckWords: document.getElementById('customDeckWords'),
 
-        // 3D CAROUSEL ELEMENTS
+        // CAROUSEL COVER ELEMENTS (THIẾT KẾ B)
         deckCarouselStage: document.getElementById('deckCarouselStage'),
         deckCarouselTrack: document.getElementById('deckCarouselTrack'),
         carouselPrevBtn: document.getElementById('carouselPrevBtn'),
         carouselNextBtn: document.getElementById('carouselNextBtn'),
         carouselPagination: document.getElementById('carouselPagination'),
+        carouselPreviewStrip: document.getElementById('carouselPreviewStrip'),
+        carouselCounterText: document.getElementById('carouselCounterText'),
         modeCarouselBtn: document.getElementById('modeCarouselBtn'),
         modeGridBtn: document.getElementById('modeGridBtn'),
 
@@ -390,17 +392,12 @@ function mergeData() {
 
     // 2. Dự phòng kiểm tra biến trực tiếp
     if (allDecks.length === 0) {
-        try { if (typeof group_1_decks !== 'undefined') checkAndAdd(group_1_decks); } catch (e) {}
-        try { if (typeof group_2_decks !== 'undefined') checkAndAdd(group_2_decks); } catch (e) {}
-        try { if (typeof group_3_decks !== 'undefined') checkAndAdd(group_3_decks); } catch (e) {}
-        try { if (typeof group_4_decks !== 'undefined') checkAndAdd(group_4_decks); } catch (e) {}
-        try { if (typeof group_5_decks !== 'undefined') checkAndAdd(group_5_decks); } catch (e) {}
-        try { if (typeof group_6_decks !== 'undefined') checkAndAdd(group_6_decks); } catch (e) {}
-        try { if (typeof group_7_decks !== 'undefined') checkAndAdd(group_7_decks); } catch (e) {}
-        try { if (typeof group_8_decks !== 'undefined') checkAndAdd(group_8_decks); } catch (e) {}
-        try { if (typeof group_9_decks !== 'undefined') checkAndAdd(group_9_decks); } catch (e) {}
-        try { if (typeof group_10_decks !== 'undefined') checkAndAdd(group_10_decks); } catch (e) {}
-        try { if (typeof group_11_decks !== 'undefined') checkAndAdd(group_11_decks); } catch (e) {}
+        for (let i = 1; i <= 20; i++) {
+            try {
+                const decksVar = window[`group_${i}_decks`] || eval(`typeof group_${i}_decks !== 'undefined' ? group_${i}_decks : null`);
+                if (decksVar) checkAndAdd(decksVar);
+            } catch (e) {}
+        }
     }
 
     // 3. Nạp thêm các bài học tự tạo từ người dùng
@@ -527,8 +524,25 @@ function renderDeckList(data, target) {
 }
 
 // ========================================================
-// 2.2 RENDER & ĐIỀU HƯỚNG 3D VERTICAL CAROUSEL (3 THẺ)
+// 2.2 RENDER & ĐIỀU HƯỚNG CAROUSEL BÌA MÀU (THIẾT KẾ B)
 // ========================================================
+const THEMES = [
+    { id: 'theme-1', gradient: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)', icon: 'fa-graduation-cap' },
+    { id: 'theme-2', gradient: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', icon: 'fa-compass' },
+    { id: 'theme-3', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', icon: 'fa-leaf' },
+    { id: 'theme-4', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', icon: 'fa-lightbulb' },
+    { id: 'theme-5', gradient: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)', icon: 'fa-heart' },
+    { id: 'theme-6', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', icon: 'fa-wand-magic-sparkles' },
+    { id: 'theme-7', gradient: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)', icon: 'fa-gem' },
+    { id: 'theme-8', gradient: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', icon: 'fa-fire' }
+];
+
+function getDeckTheme(deckIdx) {
+    // Tự gán theo công thức THEMES[(số thứ tự bộ - 1) % 8]
+    // Với số thứ tự từ 1..N thì (số thứ tự bộ - 1) chính là deckIdx
+    return THEMES[deckIdx % 8];
+}
+
 function renderDeckCarousel(decksData) {
     if (!DOM.deckCarouselTrack) return;
     const list = Array.isArray(decksData) ? decksData : getFilteredDashboardDecks();
@@ -541,79 +555,80 @@ function renderDeckCarousel(decksData) {
                 <p style="font-size:0.86rem; margin-top:6px;">Thử chọn bộ lọc khác hoặc tạo bài học mới nhé!</p>
             </div>
         `;
-        if (DOM.carouselPagination) DOM.carouselPagination.innerHTML = '';
+        if (DOM.carouselPreviewStrip) DOM.carouselPreviewStrip.innerHTML = '';
+        if (DOM.carouselCounterText) DOM.carouselCounterText.innerText = '0 / 0';
+        if (DOM.carouselPrevBtn) DOM.carouselPrevBtn.disabled = true;
+        if (DOM.carouselNextBtn) DOM.carouselNextBtn.disabled = true;
         return;
     }
 
     if (currentCarouselIndex < 0) currentCarouselIndex = 0;
     if (currentCarouselIndex >= list.length) currentCarouselIndex = list.length - 1;
 
-    DOM.deckCarouselTrack.innerHTML = '';
+    // Cập nhật trạng thái bật/tắt nút Prev / Next
+    if (DOM.carouselPrevBtn) DOM.carouselPrevBtn.disabled = (currentCarouselIndex <= 0);
+    if (DOM.carouselNextBtn) DOM.carouselNextBtn.disabled = (currentCarouselIndex >= list.length - 1);
 
-    list.forEach((deck, idx) => {
-        const { total, masteredCount } = getDeckProgressStats(deck);
-        const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
-        const customFlag = isCustomDeck(deck);
+    const deck = list[currentCarouselIndex];
+    const { total, masteredCount } = getDeckProgressStats(deck);
+    const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+    const customFlag = isCustomDeck(deck);
+    const theme = getDeckTheme(currentCarouselIndex);
 
-        const card = document.createElement('div');
-        card.className = 'carousel-card';
-        card.dataset.index = idx;
-
-        // Phân loại vị trí: Trước (-1), Giữa (0), Sau (+1) hoặc Ẩn
-        if (idx === currentCarouselIndex) {
-            card.classList.add('card-active');
-        } else if (idx === currentCarouselIndex - 1) {
-            card.classList.add('card-prev');
-        } else if (idx === currentCarouselIndex + 1) {
-            card.classList.add('card-next');
-        } else {
-            card.classList.add('card-hidden');
-        }
-
-        card.innerHTML = `
-            <div class="c-card-top">
-                <span class="c-card-badge"><i class="fa-solid fa-layer-group"></i> Chủ đề #${idx + 1}</span>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    ${masteredCount > 0 ? `<span class="c-card-mastered"><i class="fa-solid fa-circle-check"></i> ${pct}% (${masteredCount}/${total})</span>` : `<span class="c-card-mastered" style="color:var(--text-muted);"><i class="fa-regular fa-circle"></i> Chưa học</span>`}
-                    ${customFlag ? `
-                        <div class="deck-custom-actions">
-                            <button class="deck-action-icon-btn edit-btn" data-action="edit" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
-                            <button class="deck-action-icon-btn delete-btn" data-action="delete" title="Xóa bài học"><i class="fa-solid fa-trash"></i></button>
-                        </div>
-                    ` : ''}
+    DOM.deckCarouselTrack.innerHTML = `
+        <div class="deck-cover-card" data-index="${currentCarouselIndex}">
+            <!-- NỬA TRÊN: GRADIENT + ICON LỚN + TÊN CHỦ ĐỀ -->
+            <div class="deck-cover-top" style="background: ${theme.gradient};">
+                <div class="cover-top-header">
+                    <span class="cover-number-badge">Bộ ${currentCarouselIndex + 1}</span>
+                    <div class="cover-top-status">
+                        ${masteredCount > 0 ? `<span class="cover-status-pill"><i class="fa-solid fa-circle-check"></i> ${pct}% (${masteredCount}/${total})</span>` : `<span class="cover-status-pill unstarted"><i class="fa-regular fa-circle"></i> Mới</span>`}
+                        ${customFlag ? `
+                            <div class="deck-custom-actions" style="margin-left: 6px;">
+                                <button class="deck-action-icon-btn edit-btn" data-action="edit" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
+                                <button class="deck-action-icon-btn delete-btn" data-action="delete" title="Xóa bài học"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                <div class="cover-hero">
+                    <div class="cover-icon-circle">
+                        <i class="fa-solid ${theme.icon}"></i>
+                    </div>
+                    <h3 class="cover-title">${deck.ten}</h3>
                 </div>
             </div>
-            <div class="c-card-body">
-                <h3 class="c-card-title">${deck.ten}</h3>
-                <div class="c-card-desc">Bao gồm các từ vựng thiết yếu, ví dụ phiên âm chuẩn quốc tế.</div>
-            </div>
-            <div class="c-card-bottom">
-                <div class="c-card-stats">
-                    <span><i class="fa-regular fa-clone"></i> ${total} từ</span>
-                    <span><i class="fa-solid fa-stopwatch"></i> ~${Math.ceil(total * 0.5)} phút</span>
+
+            <!-- NỬA DƯỚI: MÔ TẢ + 40 TỪ • ~20 PHÚT + TIẾN ĐỘ + HỌC NGAY -->
+            <div class="deck-cover-bottom">
+                <p class="cover-desc">Học từ vựng tinh chọn, phát âm IPA kèm câu ví dụ thực tế chuẩn ngữ cảnh.</p>
+                
+                <div class="cover-meta-row">
+                    <span class="cover-meta-item"><i class="fa-regular fa-clone"></i> ${total} từ</span>
+                    <span class="cover-meta-dot">•</span>
+                    <span class="cover-meta-item"><i class="fa-solid fa-stopwatch"></i> ~${Math.ceil(total * 0.5)} phút</span>
+                    <span class="cover-meta-dot">•</span>
+                    <span class="cover-meta-item" style="color:var(--primary); font-weight:700;">Đã thuộc: ${pct}%</span>
                 </div>
-                <button class="c-card-btn" data-action="study">
-                    <span>Học ngay</span> <i class="fa-solid fa-arrow-right"></i>
-                </button>
+
+                <div class="cover-progress-track">
+                    <div class="cover-progress-bar" style="width: ${pct}%; background: ${theme.gradient};"></div>
+                </div>
+
+                <div class="cover-action-row">
+                    <button class="cover-study-btn" data-action="study" style="background: ${theme.gradient};">
+                        <span>Học ngay</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
             </div>
-        `;
+        </div>
+    `;
 
-        // Nhấp vào thẻ
-        card.addEventListener('click', () => {
-            if (idx === currentCarouselIndex) {
-                loadDeck(deck);
-            } else {
-                navigateCarouselTo(idx);
-            }
-        });
-
+    const card = DOM.deckCarouselTrack.querySelector('.deck-cover-card');
+    if (card) {
+        card.addEventListener('click', () => loadDeck(deck));
         const btn = card.querySelector('[data-action="study"]');
-        if (btn) {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                loadDeck(deck);
-            });
-        }
+        if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); loadDeck(deck); });
 
         if (customFlag) {
             const editBtn = card.querySelector('[data-action="edit"]');
@@ -621,25 +636,42 @@ function renderDeckCarousel(decksData) {
             if (editBtn) editBtn.addEventListener('click', (e) => { e.stopPropagation(); openEditCustomDeckModal(deck); });
             if (deleteBtn) deleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteCustomDeck(deck.id); });
         }
+    }
 
-        DOM.deckCarouselTrack.appendChild(card);
+    renderCarouselPreviewStrip(list);
+}
+
+function renderCarouselPreviewStrip(list) {
+    if (DOM.carouselCounterText) {
+        DOM.carouselCounterText.innerText = `Bộ ${currentCarouselIndex + 1} / ${list.length}`;
+    }
+
+    if (!DOM.carouselPreviewStrip) return;
+    DOM.carouselPreviewStrip.innerHTML = '';
+
+    list.forEach((_, idx) => {
+        const theme = getDeckTheme(idx);
+        const pill = document.createElement('div');
+        pill.className = `preview-pill ${idx === currentCarouselIndex ? 'active' : ''}`;
+        pill.style.background = theme.gradient;
+        pill.title = `Chuyển tới Bộ ${idx + 1}`;
+        pill.innerText = `${idx + 1}`;
+        pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navigateCarouselTo(idx);
+        });
+        DOM.carouselPreviewStrip.appendChild(pill);
+
+        if (idx === currentCarouselIndex) {
+            setTimeout(() => {
+                pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }, 60);
+        }
     });
-
-    renderCarouselPagination(list);
 }
 
 function renderCarouselPagination(list) {
-    if (!DOM.carouselPagination) return;
-    DOM.carouselPagination.innerHTML = '';
-    const decks = Array.isArray(list) ? list : getFilteredDashboardDecks();
-
-    decks.forEach((_, idx) => {
-        const dot = document.createElement('div');
-        dot.className = `carousel-dot ${idx === currentCarouselIndex ? 'active' : ''}`;
-        dot.title = `Chủ đề ${idx + 1}`;
-        dot.addEventListener('click', () => navigateCarouselTo(idx));
-        DOM.carouselPagination.appendChild(dot);
-    });
+    renderCarouselPreviewStrip(list);
 }
 
 function navigateCarouselTo(newIndex) {
@@ -1664,36 +1696,45 @@ function setupEventListeners() {
         });
     }
 
-    // Cuộn chuột (Mouse Wheel) để lướt thẻ
-    if (DOM.deckCarouselTrack) {
+    // Hỗ trợ cuộn chuột & vuốt cảm ứng trên điện thoại cho Carousel
+    const carouselStage = DOM.deckCarouselStage || DOM.deckCarouselTrack;
+    if (carouselStage) {
         let isWheelThrottled = false;
-        DOM.deckCarouselTrack.addEventListener('wheel', (e) => {
-            e.preventDefault();
+        carouselStage.addEventListener('wheel', (e) => {
             if (isWheelThrottled) return;
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (Math.abs(delta) < 20) return;
+            e.preventDefault();
             isWheelThrottled = true;
-            if (e.deltaY > 0) {
+            if (delta > 0) {
                 navigateCarouselTo(currentCarouselIndex + 1);
-            } else if (e.deltaY < 0) {
+            } else {
                 navigateCarouselTo(currentCarouselIndex - 1);
             }
-            setTimeout(() => { isWheelThrottled = false; }, 300);
+            setTimeout(() => { isWheelThrottled = false; }, 260);
         }, { passive: false });
 
-        // Hỗ trợ Touch Swipe dọc trên điện thoại
+        // Vuốt cảm ứng ngang trên điện thoại (Touch Swipe)
+        let touchStartX = 0;
+        let touchEndX = 0;
         let touchStartY = 0;
         let touchEndY = 0;
-        DOM.deckCarouselTrack.addEventListener('touchstart', (e) => {
+        carouselStage.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
             touchStartY = e.changedTouches[0].screenY;
         }, { passive: true });
 
-        DOM.deckCarouselTrack.addEventListener('touchend', (e) => {
+        carouselStage.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
             touchEndY = e.changedTouches[0].screenY;
-            const diff = touchStartY - touchEndY;
-            if (Math.abs(diff) > 40) {
-                if (diff > 0) {
-                    navigateCarouselTo(currentCarouselIndex + 1); // vuốt lên -> thẻ kế tiếp
+            const diffX = touchStartX - touchEndX;
+            const diffY = touchStartY - touchEndY;
+            // Nhận diện vuốt ngang dứt khoát
+            if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
+                if (diffX > 0) {
+                    navigateCarouselTo(currentCarouselIndex + 1); // Vuốt sang trái -> Thẻ tiếp theo
                 } else {
-                    navigateCarouselTo(currentCarouselIndex - 1); // vuốt xuống -> thẻ trước
+                    navigateCarouselTo(currentCarouselIndex - 1); // Vuốt sang phải -> Thẻ trước
                 }
             }
         }, { passive: true });
@@ -1750,17 +1791,31 @@ function setupEventListeners() {
     document.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         const studyView = document.getElementById('studyView');
-        if (!studyView || !studyView.classList.contains('active')) return;
-        
-        if (e.code === 'Space') { 
-            e.preventDefault(); 
-            if (DOM.flashcard) DOM.flashcard.classList.toggle('is-flipped');
-            isFlipped = !isFlipped;
-            AudioFX.playFlip();
-        } 
-        else if (e.key === 'ArrowRight') { if (DOM.nextBtn) DOM.nextBtn.click(); }
-        else if (e.key === 'ArrowLeft') { if (DOM.prevBtn) DOM.prevBtn.click(); }
-        else if (e.key === 'Enter') { if (DOM.masterBtn) DOM.masterBtn.click(); }
+        if (studyView && studyView.classList.contains('active')) {
+            if (e.code === 'Space') { 
+                e.preventDefault(); 
+                if (DOM.flashcard) DOM.flashcard.classList.toggle('is-flipped');
+                isFlipped = !isFlipped;
+                AudioFX.playFlip();
+            } 
+            else if (e.key === 'ArrowRight') { if (DOM.nextBtn) DOM.nextBtn.click(); }
+            else if (e.key === 'ArrowLeft') { if (DOM.prevBtn) DOM.prevBtn.click(); }
+            else if (e.key === 'Enter') { if (DOM.masterBtn) DOM.masterBtn.click(); }
+            return;
+        }
+
+        // Khi ở Dashboard trang chủ và đang xem dạng Carousel
+        const dashboardView = document.getElementById('dashboardView');
+        const isCarouselVisible = DOM.deckCarouselStage && DOM.deckCarouselStage.style.display !== 'none';
+        if (dashboardView && dashboardView.classList.contains('active') && isCarouselVisible) {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                navigateCarouselTo(currentCarouselIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                navigateCarouselTo(currentCarouselIndex - 1);
+            }
+        }
     });
 
     // Bộ lọc thẻ học (Tất cả / Chưa nhớ / Đã thuộc)

@@ -129,13 +129,13 @@
                 <div class="section-heading-wrap" style="margin-top: 35px;">
                     <div>
                         <h3>Bộ thẻ bài học</h3>
-                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">Lướt dọc 3D hoặc xem toàn bộ danh sách lưới</p>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">Lướt theo chủ đề hoặc xem dạng lưới • <span id="deckTotalCount" class="badge-count">0 bài</span></p>
                     </div>
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <!-- Nút chuyển đổi chế độ xem: Lướt 3D vs Xem tất cả dạng lưới -->
+                        <!-- Nút chuyển đổi chế độ xem: Lướt bìa vs Xem tất cả dạng lưới -->
                         <div class="view-mode-toggle" id="deckViewModeToggle" style="display:inline-flex; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-full); padding:2px;">
-                            <button id="modeCarouselBtn" class="mode-toggle-btn active" title="Chế độ lướt 3 thẻ">
-                                <i class="fa-solid fa-layer-group"></i> <span>Lướt 3D</span>
+                            <button id="modeCarouselBtn" class="mode-toggle-btn active" title="Chế độ lướt bìa">
+                                <i class="fa-solid fa-layer-group"></i> <span>Lướt bài</span>
                             </button>
                             <button id="modeGridBtn" class="mode-toggle-btn" title="Xem tất cả bộ thẻ">
                                 <i class="fa-solid fa-table-cells"></i> <span>Xem tất cả</span>
@@ -144,7 +144,6 @@
                         <button id="openCustomDeckModalBtn" class="action-pill-btn" style="padding: 6px 14px; font-size: 0.82rem;">
                             <i class="fa-solid fa-plus"></i> Tạo bài học
                         </button>
-                        <span id="deckTotalCount" class="badge-count">0 bài</span>
                     </div>
                 </div>
 
@@ -157,21 +156,31 @@
                     <button class="dash-filter-pill" data-dash-filter="custom"><i class="fa-solid fa-star"></i> Tự tạo (<span id="dashCountCustom">0</span>)</button>
                 </div>
 
-                <!-- 3D VERTICAL CAROUSEL (HIỂN THỊ 3 THẺ: TRÊN - GIỮA - DƯỚI) -->
+                <!-- CAROUSEL COVER MÀU THIẾT KẾ B -->
                 <div class="deck-carousel-stage" id="deckCarouselStage">
-                    <button class="carousel-nav-btn carousel-nav-prev" id="carouselPrevBtn" title="Thẻ trước">
-                        <i class="fa-solid fa-chevron-up"></i>
-                    </button>
-                    
-                    <div class="deck-carousel-track" id="deckCarouselTrack">
-                        <!-- 3 thẻ được render động qua JS: prev, active, next -->
+                    <div class="carousel-nav-wrapper">
+                        <button class="carousel-side-nav carousel-side-prev" id="carouselPrevBtn" title="Bộ trước (←)">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        
+                        <div class="deck-carousel-track" id="deckCarouselTrack">
+                            <!-- Thẻ Cover chính được render động qua JS -->
+                        </div>
+
+                        <button class="carousel-side-nav carousel-side-next" id="carouselNextBtn" title="Bộ tiếp theo (→)">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
                     </div>
 
-                    <button class="carousel-nav-btn carousel-nav-next" id="carouselNextBtn" title="Thẻ tiếp theo">
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-
-                    <div class="carousel-pagination" id="carouselPagination"></div>
+                    <!-- DẢI MÀU CÁC BỘ KẾ TIẾP & BỘ X / TỔNG SỐ BỘ -->
+                    <div class="carousel-footer-container">
+                        <div class="carousel-counter-info">
+                            <span id="carouselCounterText" class="carousel-counter-text">Bộ 1 / 85</span>
+                        </div>
+                        <div class="carousel-preview-strip" id="carouselPreviewStrip">
+                            <!-- Các ô màu mini chuyển nhanh đến bài -->
+                        </div>
+                    </div>
                 </div>
 
                 <!-- DANH SÁCH TẤT CẢ CÁC BỘ THẺ DẠNG LƯỚI (GRID VIEW) -->
@@ -472,7 +481,7 @@ experience | kinh nghiệm | /ɪkˈspɪriəns/"></textarea>
     <!-- TOAST NOTIFICATIONS CONTAINER -->
     <div id="toastContainer" class="toast-container"></div>
 
-    <!-- Nạp dữ liệu 11 nhóm -->
+    <!-- Nạp dữ liệu 17 nhóm -->
     <script src="group_1.js"></script>
     <script src="group_2.js"></script>
     <script src="group_3.js"></script>
@@ -486,6 +495,10 @@ experience | kinh nghiệm | /ɪkˈspɪriəns/"></textarea>
     <script src="group_11.js"></script>
     <script src="group_12.js"></script>
     <script src="group_13.js"></script>
+    <script src="group_14.js"></script>
+    <script src="group_15.js"></script>
+    <script src="data/group_16.js"></script>
+    <script src="data/group_17.js"></script>
     
     <script src="app.js"></script>
 </body>

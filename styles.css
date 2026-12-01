@@ -1719,209 +1719,32 @@ input:checked + .slider:before {
 }
 
 /* ========================================================
-   3D VERTICAL DECK CAROUSEL (3 THẺ: TRƯỚC - GIỮA - SAU)
+   CAROUSEL COVER MÀU THIẾT KẾ B (LƯỚT TỪNG BỘ, COVER THEMES)
    ======================================================== */
 .deck-carousel-stage {
     position: relative;
     width: 100%;
-    max-width: 650px;
-    height: 480px;
+    max-width: 620px;
     margin: 20px auto 30px auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    perspective: 1200px;
     user-select: none;
-    touch-action: pan-y;
 }
 
-.deck-carousel-track {
+.carousel-nav-wrapper {
     position: relative;
     width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 16px;
 }
 
-.carousel-card {
-    position: absolute;
-    width: 90%;
-    max-width: 520px;
-    height: 250px;
-    background: var(--card-gradient);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: 24px 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), 
-                opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1), 
-                box-shadow 0.5s ease, 
-                filter 0.5s ease,
-                border-color 0.3s ease;
-    cursor: pointer;
-    overflow: hidden;
-}
-
-/* Hiệu ứng viền phát sáng ở thẻ chính */
-.carousel-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background: var(--primary-gradient);
-    opacity: 0.8;
-}
-
-/* Thẻ Trước (Nằm phía trên) */
-.carousel-card.card-prev {
-    transform: translateY(-115px) translateZ(-90px) scale(0.82) rotateX(10deg);
-    opacity: 0.55;
-    filter: blur(1px);
-    z-index: 10;
-    pointer-events: auto;
-}
-
-.carousel-card.card-prev:hover {
-    opacity: 0.8;
-    transform: translateY(-110px) translateZ(-60px) scale(0.85) rotateX(8deg);
-}
-
-/* Thẻ Chính Giữa (Active) */
-.carousel-card.card-active {
-    transform: translateY(0) translateZ(50px) scale(1);
-    opacity: 1;
-    z-index: 30;
-    border-color: var(--border-glow);
-    box-shadow: 0 25px 50px -10px rgba(79, 70, 229, 0.28), 0 0 25px rgba(99, 102, 241, 0.15);
-    cursor: default;
-}
-
-/* Thẻ Sau (Nằm phía dưới) */
-.carousel-card.card-next {
-    transform: translateY(115px) translateZ(-90px) scale(0.82) rotateX(-10deg);
-    opacity: 0.55;
-    filter: blur(1px);
-    z-index: 10;
-    pointer-events: auto;
-}
-
-.carousel-card.card-next:hover {
-    opacity: 0.8;
-    transform: translateY(110px) translateZ(-60px) scale(0.85) rotateX(-8deg);
-}
-
-/* Ẩn các thẻ còn lại ngoài phạm vi 3 thẻ */
-.carousel-card.card-hidden {
-    transform: translateY(0) translateZ(-250px) scale(0.6);
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-    z-index: 1;
-}
-
-/* Nội dung bên trong thẻ Carousel */
-.c-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.c-card-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 5px 12px;
-    border-radius: var(--radius-full);
-    background: var(--primary-light);
-    color: var(--primary);
-}
-
-.c-card-mastered {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--success);
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.c-card-body {
-    margin: 10px 0;
-}
-
-.c-card-title {
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--text-main);
-    letter-spacing: -0.5px;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.c-card-desc {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
-.c-card-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-color);
-}
-
-.c-card-stats {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-}
-
-.c-card-btn {
-    padding: 8px 22px;
-    background: var(--primary-gradient);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius-full);
-    font-weight: 700;
-    font-size: 0.88rem;
-    cursor: pointer;
-    box-shadow: 0 4px 14px var(--primary-glow);
-    transition: var(--transition);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.c-card-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px var(--primary-glow);
-}
-
-/* Nút điều hướng Carousel Trên / Dưới */
-.carousel-nav-btn {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 44px;
-    height: 44px;
+.carousel-side-nav {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -1931,53 +1754,324 @@ input:checked + .slider:before {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 40;
-    transition: var(--transition);
+    font-size: 1.15rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 5;
 }
 
-.carousel-nav-btn:hover {
+.carousel-side-nav:hover {
     background: var(--primary);
     color: #fff;
     border-color: var(--primary);
-    transform: translateX(-50%) scale(1.12);
+    transform: scale(1.12);
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35);
 }
 
-.carousel-nav-prev {
-    top: -15px;
+.carousel-side-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
-.carousel-nav-next {
-    bottom: -15px;
+.deck-carousel-track {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    justify-content: center;
 }
 
-/* Chấm phân trang Carousel */
-.carousel-pagination {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
+/* Thẻ bìa chính (Deck Cover Card) */
+.deck-cover-card {
+    width: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     display: flex;
     flex-direction: column;
+}
+
+.deck-cover-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.22);
+}
+
+/* Nửa trên: Gradient + Icon + Tên chủ đề */
+.deck-cover-top {
+    padding: 24px 26px 22px 26px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 195px;
+    position: relative;
+    box-shadow: inset 0 -10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.cover-top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.cover-number-badge {
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.cover-top-status {
+    display: flex;
+    align-items: center;
     gap: 8px;
-    z-index: 35;
-    max-height: 280px;
-    overflow-y: hidden;
 }
 
-.carousel-dot {
-    width: 8px;
-    height: 8px;
+.cover-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.cover-status-pill.unstarted {
+    opacity: 0.85;
+}
+
+.cover-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+.cover-icon-circle {
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
-    background: var(--border-color);
-    transition: var(--transition);
-    cursor: pointer;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
 }
 
-.carousel-dot.active {
-    height: 22px;
-    border-radius: 6px;
-    background: var(--primary);
-    box-shadow: 0 0 10px var(--primary-glow);
+.deck-cover-card:hover .cover-icon-circle {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.cover-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.3px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Nửa dưới: Mô tả + Tiến độ + Nút học ngay */
+.deck-cover-bottom {
+    padding: 22px 26px 24px 26px;
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cover-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.cover-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.cover-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cover-meta-dot {
+    opacity: 0.5;
+}
+
+.cover-progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.cover-progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+.cover-action-row {
+    margin-top: 4px;
+}
+
+.cover-study-btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius-full);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    transition: all 0.25s ease;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.cover-study-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.24);
+    filter: brightness(1.08);
+}
+
+/* Dải màu kế tiếp & Bộ X / tổng số bộ */
+.carousel-footer-container {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.carousel-counter-info {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+.carousel-preview-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 6px 14px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.carousel-preview-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.preview-pill {
+    flex-shrink: 0;
+    min-width: 36px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    border: 2px solid transparent;
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    opacity: 0.6;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.preview-pill:hover {
+    opacity: 0.95;
+    transform: translateY(-2px);
+}
+
+.preview-pill.active {
+    opacity: 1;
+    min-width: 46px;
+    border-color: #ffffff;
+    transform: scale(1.15);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+    .carousel-nav-wrapper {
+        position: relative;
+    }
+    .carousel-side-nav {
+        position: absolute;
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.92);
+        color: #1e293b;
+    }
+    .carousel-side-prev {
+        left: -6px;
+    }
+    .carousel-side-next {
+        right: -6px;
+    }
+    .deck-cover-card {
+        border-radius: 20px;
+    }
+    .deck-cover-top {
+        min-height: 165px;
+        padding: 18px 20px;
+    }
+    .cover-icon-circle {
+        width: 52px;
+        height: 52px;
+        font-size: 1.5rem;
+    }
+    .cover-title {
+        font-size: 1.25rem;
+    }
+    .deck-cover-bottom {
+        padding: 18px 20px 20px 20px;
+    }
 }
 
 /* ========================================================
