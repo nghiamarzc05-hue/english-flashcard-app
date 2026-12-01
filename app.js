@@ -524,23 +524,65 @@ function renderDeckList(data, target) {
 }
 
 // ========================================================
-// 2.2 RENDER & ĐIỀU HƯỚNG CAROUSEL BÌA MÀU (THIẾT KẾ B)
+// 2.2 RENDER & ĐIỀU HƯỚNG MẪU B: COVER MÀU (CHUẨN FILE MẪU)
 // ========================================================
 const THEMES = [
-    { id: 'theme-1', gradient: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)', icon: 'fa-graduation-cap' },
-    { id: 'theme-2', gradient: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', icon: 'fa-compass' },
-    { id: 'theme-3', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', icon: 'fa-leaf' },
-    { id: 'theme-4', gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', icon: 'fa-lightbulb' },
-    { id: 'theme-5', gradient: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)', icon: 'fa-heart' },
-    { id: 'theme-6', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', icon: 'fa-wand-magic-sparkles' },
-    { id: 'theme-7', gradient: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)', icon: 'fa-gem' },
-    { id: 'theme-8', gradient: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', icon: 'fa-fire' }
+    ["#7c3aed", "#ec4899", "#f59e0b"],
+    ["#0284c7", "#38bdf8", "#22d3ee"],
+    ["#059669", "#34d399", "#a3e635"],
+    ["#dc2626", "#f97316", "#facc15"],
+    ["#4f46e5", "#818cf8", "#c084fc"],
+    ["#db2777", "#fb7185", "#fda4af"],
+    ["#0f766e", "#14b8a6", "#5eead4"],
+    ["#b45309", "#f59e0b", "#fde68a"]
 ];
 
-function getDeckTheme(deckIdx) {
-    // Tự gán theo công thức THEMES[(số thứ tự bộ - 1) % 8]
-    // Với số thứ tự từ 1..N thì (số thứ tự bộ - 1) chính là deckIdx
-    return THEMES[deckIdx % 8];
+function getDeckGradient(deckIdx) {
+    const c = THEMES[deckIdx % 8];
+    return `linear-gradient(135deg,${c[0]},${c[1]} 55%,${c[2]})`;
+}
+
+const DECK_ICON_MAP = {
+    daily_communication: '💬', time: '⏰', numbers: '🔢', family: '👨‍👩‍👧‍👦', jobs: '💼',
+    foods: '🍔', drinks: '☕', fruits: '🍓', vegetables: '🥦', cooking: '🍳',
+    animals: '🐾', nature: '🌿', weather: '⛅', clothes: '👕', house: '🏠',
+    school_education: '🎓', sports: '⚽', travel: '🧳', transportation: '🚆', shopping: '🛍️',
+    health: '🏥', emotions: '😊', personality: '🎭', hobbies: '🎨', technology_internet: '💻',
+    work_office: '🏢', business: '📈', finance: '💰', marketing_pro: '📣', startup: '🚀',
+    ai_machine_learning_pro: '🤖', space_astronomy_pro: '🚀', psychology_mental_health_pro: '🧠',
+    law_legal_pro: '⚖️', environment_climate_pro: '🌍', economics_markets_pro: '📊',
+    engineering_mechanics_pro: '⚙️', maritime_ocean_pro: '⚓', military_defense_pro: '🛡️',
+    history_philosophy_pro: '📜', music_instruments_pro: '🎵', cinema_film_production: '🎬',
+    advanced_medicine_clinical: '🩺', aviation_flight_pro: '✈️', renewable_energy_grid: '⚡',
+    cybersecurity_cryptography: '🔐', archaeology_ancient_civilizations: '🏛️',
+    genetics_biotechnology: '🧬', luxury_hospitality_fine_dining: '🍽️',
+    behavioral_psychology_persuasion: '🧠'
+};
+
+function getDeckIcon(deck) {
+    if (deck && deck.icon) return deck.icon;
+    const id = (deck && deck.id ? deck.id : '').toLowerCase();
+    if (DECK_ICON_MAP[id]) return DECK_ICON_MAP[id];
+    if (id.includes('space') || id.includes('astro')) return '🚀';
+    if (id.includes('geology') || id.includes('disaster')) return '🌋';
+    if (id.includes('law') || id.includes('legal')) return '⚖️';
+    if (id.includes('press') || id.includes('publish') || id.includes('news')) return '📰';
+    if (id.includes('agri') || id.includes('farm')) return '🌾';
+    if (id.includes('arch') || id.includes('build')) return '🏗️';
+    if (id.includes('diplo')) return '🤝';
+    if (id.includes('drive') || id.includes('traffic')) return '🚗';
+    if (id.includes('post') || id.includes('ship')) return '📦';
+    if (id.includes('craft') || id.includes('hobby')) return '✂️';
+    if (id.includes('music')) return '🎵';
+    if (id.includes('film') || id.includes('cinema')) return '🎬';
+    if (id.includes('med') || id.includes('health')) return '🩺';
+    if (id.includes('tech') || id.includes('it') || id.includes('software')) return '💻';
+    if (id.includes('money') || id.includes('fin') || id.includes('eco') || id.includes('bank')) return '💰';
+    if (id.includes('travel') || id.includes('tour')) return '✈️';
+    if (id.includes('food') || id.includes('cook') || id.includes('dining')) return '🍽️';
+    if (id.includes('ielts') || id.includes('academic')) return '🎯';
+    if (id.includes('idiom') || id.includes('slang') || id.includes('phrasal')) return '💡';
+    return '📘';
 }
 
 function renderDeckCarousel(decksData) {
@@ -549,14 +591,14 @@ function renderDeckCarousel(decksData) {
 
     if (!list || list.length === 0) {
         DOM.deckCarouselTrack.innerHTML = `
-            <div style="text-align:center; color:var(--text-muted); padding:40px 24px; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-lg); max-width:440px; width:90%;">
+            <div style="text-align:center; color:var(--text-muted); padding:40px 24px; background:var(--bg-card); border:1px dashed var(--border-color); border-radius:var(--radius-lg); max-width:440px; margin:0 auto;">
                 <i class="fa-solid fa-box-open" style="font-size:2.4rem; margin-bottom:12px; opacity:0.5; display:block;"></i>
                 <strong>Chưa có bài học nào trong mục lọc này</strong>
                 <p style="font-size:0.86rem; margin-top:6px;">Thử chọn bộ lọc khác hoặc tạo bài học mới nhé!</p>
             </div>
         `;
         if (DOM.carouselPreviewStrip) DOM.carouselPreviewStrip.innerHTML = '';
-        if (DOM.carouselCounterText) DOM.carouselCounterText.innerText = '0 / 0';
+        if (DOM.carouselCounterText) DOM.carouselCounterText.innerText = 'Bộ 0 / 0';
         if (DOM.carouselPrevBtn) DOM.carouselPrevBtn.disabled = true;
         if (DOM.carouselNextBtn) DOM.carouselNextBtn.disabled = true;
         return;
@@ -565,68 +607,52 @@ function renderDeckCarousel(decksData) {
     if (currentCarouselIndex < 0) currentCarouselIndex = 0;
     if (currentCarouselIndex >= list.length) currentCarouselIndex = list.length - 1;
 
-    // Cập nhật trạng thái bật/tắt nút Prev / Next
-    if (DOM.carouselPrevBtn) DOM.carouselPrevBtn.disabled = (currentCarouselIndex <= 0);
-    if (DOM.carouselNextBtn) DOM.carouselNextBtn.disabled = (currentCarouselIndex >= list.length - 1);
+    if (DOM.carouselPrevBtn) DOM.carouselPrevBtn.disabled = (list.length <= 1);
+    if (DOM.carouselNextBtn) DOM.carouselNextBtn.disabled = (list.length <= 1);
 
     const deck = list[currentCarouselIndex];
     const { total, masteredCount } = getDeckProgressStats(deck);
     const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
     const customFlag = isCustomDeck(deck);
-    const theme = getDeckTheme(currentCarouselIndex);
+    const grad = getDeckGradient(currentCarouselIndex);
+    const icon = getDeckIcon(deck);
+    const statusText = masteredCount > 0 ? `✓ ${pct}% ĐÃ HỌC` : '○ CHƯA HỌC';
 
     DOM.deckCarouselTrack.innerHTML = `
-        <div class="deck-cover-card" data-index="${currentCarouselIndex}">
-            <!-- NỬA TRÊN: GRADIENT + ICON LỚN + TÊN CHỦ ĐỀ -->
-            <div class="deck-cover-top" style="background: ${theme.gradient};">
-                <div class="cover-top-header">
-                    <span class="cover-number-badge">Bộ ${currentCarouselIndex + 1}</span>
-                    <div class="cover-top-status">
-                        ${masteredCount > 0 ? `<span class="cover-status-pill"><i class="fa-solid fa-circle-check"></i> ${pct}% (${masteredCount}/${total})</span>` : `<span class="cover-status-pill unstarted"><i class="fa-regular fa-circle"></i> Mới</span>`}
+        <article class="cover-card" id="coverCardActive" data-index="${currentCarouselIndex}">
+            <div class="cover-top" style="background: ${grad};">
+                <div class="row">
+                    <span>CHỦ ĐỀ #${currentCarouselIndex + 1}</span>
+                    <div class="cover-top-actions">
+                        <span>${statusText}</span>
                         ${customFlag ? `
-                            <div class="deck-custom-actions" style="margin-left: 6px;">
-                                <button class="deck-action-icon-btn edit-btn" data-action="edit" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
-                                <button class="deck-action-icon-btn delete-btn" data-action="delete" title="Xóa bài học"><i class="fa-solid fa-trash"></i></button>
-                            </div>
+                            <button class="deck-action-icon-btn edit-btn" data-action="edit" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
+                            <button class="deck-action-icon-btn delete-btn" data-action="delete" title="Xóa bài học"><i class="fa-solid fa-trash"></i></button>
                         ` : ''}
                     </div>
                 </div>
-                <div class="cover-hero">
-                    <div class="cover-icon-circle">
-                        <i class="fa-solid ${theme.icon}"></i>
-                    </div>
+                <div>
+                    <div class="cover-icon">${icon}</div>
                     <h3 class="cover-title">${deck.ten}</h3>
                 </div>
             </div>
-
-            <!-- NỬA DƯỚI: MÔ TẢ + 40 TỪ • ~20 PHÚT + TIẾN ĐỘ + HỌC NGAY -->
-            <div class="deck-cover-bottom">
-                <p class="cover-desc">Học từ vựng tinh chọn, phát âm IPA kèm câu ví dụ thực tế chuẩn ngữ cảnh.</p>
-                
-                <div class="cover-meta-row">
-                    <span class="cover-meta-item"><i class="fa-regular fa-clone"></i> ${total} từ</span>
-                    <span class="cover-meta-dot">•</span>
-                    <span class="cover-meta-item"><i class="fa-solid fa-stopwatch"></i> ~${Math.ceil(total * 0.5)} phút</span>
-                    <span class="cover-meta-dot">•</span>
-                    <span class="cover-meta-item" style="color:var(--primary); font-weight:700;">Đã thuộc: ${pct}%</span>
+            <div class="cover-body">
+                <p class="cover-desc">Bao gồm các từ vựng thiết yếu, ví dụ phiên âm chuẩn quốc tế.</p>
+                <div class="cover-meta">
+                    <span>▣ ${total} từ</span>
+                    <span>◷ ~${Math.ceil(total * 0.5)} phút</span>
+                    <span>${pct}% đã học</span>
                 </div>
-
-                <div class="cover-progress-track">
-                    <div class="cover-progress-bar" style="width: ${pct}%; background: ${theme.gradient};"></div>
+                <div class="cover-bar">
+                    <div class="cover-bar-fill" style="width: ${pct}%; background: ${grad};"></div>
                 </div>
-
-                <div class="cover-action-row">
-                    <button class="cover-study-btn" data-action="study" style="background: ${theme.gradient};">
-                        <span>Học ngay</span> <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
+                <button class="cover-cta" data-action="study">Học ngay →</button>
             </div>
-        </div>
+        </article>
     `;
 
-    const card = DOM.deckCarouselTrack.querySelector('.deck-cover-card');
+    const card = DOM.deckCarouselTrack.querySelector('.cover-card');
     if (card) {
-        card.addEventListener('click', () => loadDeck(deck));
         const btn = card.querySelector('[data-action="study"]');
         if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); loadDeck(deck); });
 
@@ -648,25 +674,31 @@ function renderCarouselPreviewStrip(list) {
 
     if (!DOM.carouselPreviewStrip) return;
     DOM.carouselPreviewStrip.innerHTML = '';
+    if (list.length <= 1) return;
 
-    list.forEach((_, idx) => {
-        const theme = getDeckTheme(idx);
-        const pill = document.createElement('div');
-        pill.className = `preview-pill ${idx === currentCarouselIndex ? 'active' : ''}`;
-        pill.style.background = theme.gradient;
-        pill.title = `Chuyển tới Bộ ${idx + 1}`;
-        pill.innerText = `${idx + 1}`;
-        pill.addEventListener('click', (e) => {
+    // Hiển thị tối đa 4 ô màu nhỏ của các bộ khác lân cận (trừ bộ đang xem)
+    const maxPeeks = Math.min(4, list.length - 1);
+    const peekIndices = [];
+    // Lấy các bộ lân cận phía sau/trước theo cửa sổ trượt
+    let start = Math.max(0, currentCarouselIndex - 2);
+    if (start + maxPeeks + 1 > list.length) {
+        start = Math.max(0, list.length - (maxPeeks + 1));
+    }
+    for (let k = start; k < list.length && peekIndices.length < maxPeeks; k++) {
+        if (k !== currentCarouselIndex) peekIndices.push(k);
+    }
+
+    peekIndices.forEach((k) => {
+        const x = list[k];
+        const btn = document.createElement('button');
+        btn.style.background = getDeckGradient(k);
+        btn.title = `Bộ ${k + 1}: ${x.ten}`;
+        btn.innerHTML = `#${k + 1} ${getDeckIcon(x)}<span class="peek-title">${x.ten}</span>`;
+        btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            navigateCarouselTo(idx);
+            navigateCarouselTo(k);
         });
-        DOM.carouselPreviewStrip.appendChild(pill);
-
-        if (idx === currentCarouselIndex) {
-            setTimeout(() => {
-                pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            }, 60);
-        }
+        DOM.carouselPreviewStrip.appendChild(btn);
     });
 }
 
@@ -674,12 +706,30 @@ function renderCarouselPagination(list) {
     renderCarouselPreviewStrip(list);
 }
 
+let carouselTransitionTimer = null;
 function navigateCarouselTo(newIndex) {
     const list = getFilteredDashboardDecks();
-    if (newIndex < 0 || newIndex >= list.length) return;
-    currentCarouselIndex = newIndex;
+    if (!list || list.length === 0) return;
+
+    const len = list.length;
+    const prevIndex = currentCarouselIndex;
+    const targetIndex = ((newIndex % len) + len) % len;
+    const stepDir = (newIndex > prevIndex || (prevIndex === len - 1 && targetIndex === 0)) ? 1 : -1;
+
+    currentCarouselIndex = targetIndex;
     AudioFX.playFlip();
-    renderDeckCarousel(list);
+
+    const activeCard = document.getElementById('coverCardActive');
+    if (activeCard) {
+        activeCard.style.opacity = '0.5';
+        activeCard.style.transform = `rotateY(${stepDir > 0 ? -6 : 6}deg)`;
+        if (carouselTransitionTimer) clearTimeout(carouselTransitionTimer);
+        carouselTransitionTimer = setTimeout(() => {
+            renderDeckCarousel(list);
+        }, 150);
+    } else {
+        renderDeckCarousel(list);
+    }
 }
 
 // ========================================================
