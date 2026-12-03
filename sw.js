@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcard-pro-v19';
+const CACHE_NAME = 'flashcard-pro-v20';
 const ASSETS = [
     './',
     './index.html',
