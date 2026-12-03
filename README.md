@@ -64,11 +64,9 @@ Cài lên điện thoại: mở web bằng Chrome → **Add to Home Screen**.
 ├── index.html      Giao diện chính
 ├── styles.css      Toàn bộ CSS
 ├── app.js          Logic chính của app
-├── group_1.js      Các bộ từ vựng (group_1 → group_15, ở thư mục gốc)
-├── ...
-├── group_15.js
 ├── data/
-│   ├── group_16.js
+│   ├── group_1.js  Các bộ từ vựng (group_1 → group_17)
+│   ├── ...
 │   └── group_17.js
 ├── manifest.json   Cấu hình PWA
 └── sw.js           Service Worker (offline)
