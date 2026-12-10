@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcard-pro-v20';
+const CACHE_NAME = 'flashcard-pro-v21';
 const ASSETS = [
     './',
     './index.html',
@@ -27,7 +27,13 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
     e.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS);
+            return Promise.allSettled(
+                ASSETS.map((url) =>
+                    cache.add(url).catch((err) => {
+                        console.warn('[sw] Không thể cache:', url, err);
+                    })
+                )
+            );
         }).then(() => self.skipWaiting())
     );
 });
@@ -50,7 +56,12 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
         caches.match(e.request).then((cachedResponse) => {
             if (cachedResponse) return cachedResponse;
-            return fetch(e.request).catch(() => caches.match('./index.html'));
+            return fetch(e.request).catch((err) => {
+                if (e.request.mode === 'navigate') {
+                    return caches.match('./index.html');
+                }
+                return Promise.reject(err);
+            });
         })
     );
 });

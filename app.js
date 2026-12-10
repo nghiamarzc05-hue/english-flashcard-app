@@ -24,6 +24,69 @@ let currentDashboardFilter = 'all'; // 'all' | 'unstarted' | 'in_progress' | 'co
 let editingCustomDeckId = null;
 let speechRecognition = null;
 let isListeningMic = false;
+let micTimeoutId = null;
+let lastGlobalErrorToastAt = 0;
+let emptyDecksWarned = false;
+const warnedStorageKeys = new Set();
+
+function esc(s) {
+    return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function isPlainObject(v) {
+    return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function readRaw(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch (err) {
+        if (!warnedStorageKeys.has(key)) {
+            warnedStorageKeys.add(key);
+            console.warn(`[storage] Không thể đọc key "${key}":`, err);
+        }
+        return null;
+    }
+}
+
+function readJSON(key, fallback, validate) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const parsed = JSON.parse(raw);
+        if (parsed === null || (typeof validate === 'function' && !validate(parsed))) {
+            if (!warnedStorageKeys.has(key)) {
+                warnedStorageKeys.add(key);
+                console.warn(`[storage] Dữ liệu không hợp lệ ở key "${key}", dùng mặc định.`);
+            }
+            return fallback;
+        }
+        return parsed;
+    } catch (err) {
+        if (!warnedStorageKeys.has(key)) {
+            warnedStorageKeys.add(key);
+            console.warn(`[storage] Lỗi đọc key "${key}":`, err);
+        }
+        return fallback;
+    }
+}
+
+function save(key, value) {
+    try {
+        const serialized = typeof value === 'string' ? value : JSON.stringify(value);
+        localStorage.setItem(key, serialized);
+        return true;
+    } catch (err) {
+        console.error(`[storage] Lỗi lưu key "${key}":`, err);
+        showToast('Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).', 'error');
+        return false;
+    }
+}
 
 // ========================================================
 // THÔNG BÁO TOAST MƯỢT MÀ (THAY THẾ ALERT MẶC ĐỊNH)
@@ -41,7 +104,11 @@ function showToast(message, type = 'info', duration = 3200) {
 
     const toast = document.createElement('div');
     toast.className = `toast-item toast-${type}`;
-    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+    const icon = document.createElement('i');
+    icon.className = `fa-solid ${icons[type] || icons.info}`;
+    const span = document.createElement('span');
+    span.textContent = String(message ?? '');
+    toast.append(icon, span);
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -49,6 +116,23 @@ function showToast(message, type = 'info', duration = 3200) {
         setTimeout(() => toast.remove(), 300);
     }, duration);
 }
+
+function notifyGlobalError(tag, err) {
+    console.error(`[app] ${tag}:`, err);
+    const now = Date.now();
+    if (now - lastGlobalErrorToastAt >= 5000) {
+        lastGlobalErrorToastAt = now;
+        showToast('Đã xảy ra lỗi, vui lòng tải lại trang', 'error');
+    }
+}
+
+window.addEventListener('error', (e) => {
+    notifyGlobalError('error', e.error || e.message || e);
+});
+
+window.addEventListener('unhandledrejection', (e) => {
+    notifyGlobalError('unhandledrejection', e.reason || e);
+});
 
 // QUIZ STATE
 let quizQuestions = [];
@@ -138,21 +222,38 @@ const AudioFX = {
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('[sw] Đăng ký Service Worker thất bại:', err);
+        });
     });
+}
+
+let voicesListenerAttached = false;
+function selectEnglishVoice() {
+    if (!('speechSynthesis' in window)) return false;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) return false;
+    const langCode = voiceAccent === 'UK' ? 'en-GB' : 'en-US';
+    englishVoice = voices.find(v => v.lang.includes(langCode) && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('George'))) || 
+                   voices.find(v => v.lang.startsWith(langCode)) || 
+                   voices.find(v => v.lang.startsWith('en')) ||
+                   null;
+    return true;
 }
 
 function initVoices() {
     if (!('speechSynthesis' in window)) return;
-    const findVoice = () => {
-        let voices = window.speechSynthesis.getVoices();
-        const langCode = voiceAccent === 'UK' ? 'en-GB' : 'en-US';
-        englishVoice = voices.find(v => v.lang.includes(langCode) && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('George'))) || 
-                       voices.find(v => v.lang.startsWith(langCode)) || 
-                       voices.find(v => v.lang.startsWith('en'));
+    if (!voicesListenerAttached && typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', selectEnglishVoice);
+        voicesListenerAttached = true;
+    }
+    let retries = 0;
+    const tryLoad = () => {
+        if (selectEnglishVoice() || retries >= 3) return;
+        retries++;
+        setTimeout(tryLoad, 300);
     };
-    findVoice();
-    window.speechSynthesis.onvoiceschanged = findVoice;
+    tryLoad();
 }
 
 function playWordSound(wordText) {
@@ -160,12 +261,25 @@ function playWordSound(wordText) {
     if (!text) return;
 
     if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        let utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = voiceAccent === 'UK' ? 'en-GB' : 'en-US';
-        utterance.rate = speechRate;
-        if (englishVoice) utterance.voice = englishVoice;
-        setTimeout(() => { window.speechSynthesis.speak(utterance); }, 40);
+        try {
+            window.speechSynthesis.cancel();
+            let utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = voiceAccent === 'UK' ? 'en-GB' : 'en-US';
+            utterance.rate = speechRate;
+            if (englishVoice) utterance.voice = englishVoice;
+            utterance.onerror = (e) => {
+                console.warn('[tts] Lỗi phát âm:', e.error || e);
+            };
+            setTimeout(() => {
+                try {
+                    window.speechSynthesis.speak(utterance);
+                } catch (err) {
+                    console.warn('[tts] Lỗi gọi speak:', err);
+                }
+            }, 40);
+        } catch (err) {
+            console.warn('[tts] Không thể phát âm:', err);
+        }
     }
 }
 
@@ -176,24 +290,28 @@ function getTodayString() {
 
 function recordStudyActivity() {
     const today = getTodayString();
-    studyHistory[today] = (studyHistory[today] || 0) + 1;
-    localStorage.setItem('studyHistory', JSON.stringify(studyHistory));
+    const prev = studyHistory[today];
+    studyHistory[today] = (prev || 0) + 1;
+    if (!save('studyHistory', studyHistory)) {
+        if (prev === undefined) delete studyHistory[today];
+        else studyHistory[today] = prev;
+        return;
+    }
     renderActivityHeatmap();
     checkBadges();
 }
 
 function checkStreak() {
     const today = getTodayString(); 
-    let lastDate = localStorage.getItem('lastStudyDate');
-    currentStreak = parseInt(localStorage.getItem('currentStreak')) || 0;
+    let lastDate = readRaw('lastStudyDate');
+    currentStreak = parseInt(readRaw('currentStreak'), 10) || 0;
     
     if (lastDate) {
         const last = new Date(lastDate);
         const cur = new Date(today);
         const diffDays = Math.floor((cur - last) / (1000 * 60 * 60 * 24));
         if (diffDays > 1) { 
-            currentStreak = 0; 
-            localStorage.setItem('currentStreak', 0); 
+            if (save('currentStreak', 0)) currentStreak = 0; 
         }
     }
     if (DOM.statStreak) DOM.statStreak.innerText = `${currentStreak} ngày`;
@@ -203,10 +321,10 @@ function noiLua() {
     const today = getTodayString();
     recordStudyActivity();
 
-    if (localStorage.getItem('lastStudyDate') !== today) {
-        currentStreak++;
-        localStorage.setItem('currentStreak', currentStreak);
-        localStorage.setItem('lastStudyDate', today);
+    if (readRaw('lastStudyDate') !== today) {
+        const nextStreak = currentStreak + 1;
+        if (!save('currentStreak', nextStreak) || !save('lastStudyDate', today)) return;
+        currentStreak = nextStreak;
         if (DOM.statStreak) DOM.statStreak.innerText = `${currentStreak} ngày`;
         if (typeof confetti !== 'undefined') {
             confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
@@ -215,37 +333,45 @@ function noiLua() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const step = (name, fn) => {
+        try {
+            fn();
+        } catch (err) {
+            console.error(`[init:${name}]`, err);
+        }
+    };
+
     AudioFX.init();
 
-    try { masteredCards = JSON.parse(localStorage.getItem('masteredCards')) || []; } catch (e) { masteredCards = []; }
-    try { starredCards = JSON.parse(localStorage.getItem('starredCards')) || []; } catch (e) { starredCards = []; }
-    try { cardNotes = JSON.parse(localStorage.getItem('cardNotes')) || {}; } catch (e) { cardNotes = {}; }
-    try { studyHistory = JSON.parse(localStorage.getItem('studyHistory')) || {}; } catch (e) { studyHistory = {}; }
-    try { customDecks = JSON.parse(localStorage.getItem('customDecks')) || []; } catch (e) { customDecks = []; }
+    masteredCards = readJSON('masteredCards', [], Array.isArray);
+    starredCards = readJSON('starredCards', [], Array.isArray);
+    cardNotes = readJSON('cardNotes', {}, isPlainObject);
+    studyHistory = readJSON('studyHistory', {}, isPlainObject);
+    customDecks = readJSON('customDecks', [], Array.isArray);
 
-    speechRate = parseFloat(localStorage.getItem('speechRate')) || 0.9;
-    voiceAccent = localStorage.getItem('voiceAccent') || 'US';
-    sfxEnabled = localStorage.getItem('sfxEnabled') !== 'false';
+    speechRate = parseFloat(readRaw('speechRate')) || 0.9;
+    voiceAccent = readRaw('voiceAccent') || 'US';
+    sfxEnabled = readRaw('sfxEnabled') !== 'false';
 
-    initDOM();
-    initVoices();
-    setupTheme();
-    checkStreak();
-    mergeData(); 
-    populateQuizDecks();
-    renderDashboardDecks();
-    setupNavigation();
-    setupEventListeners();
-    updateDashboardStats();
-    renderActivityHeatmap();
-    checkBadges();
-
-    // Tự động load bài đầu tiên để có sẵn từ học ngay
-    if (allDecks.length > 0 && !currentDeck) {
-        currentDeck = allDecks[0];
-        currentStudyFilter = 'all';
-        applyStudyFilter(currentStudyFilter);
-    }
+    step('initDOM', initDOM);
+    step('initVoices', initVoices);
+    step('setupTheme', setupTheme);
+    step('checkStreak', checkStreak);
+    step('mergeData', mergeData);
+    step('populateQuizDecks', populateQuizDecks);
+    step('renderDashboardDecks', renderDashboardDecks);
+    step('setupNavigation', setupNavigation);
+    step('setupEventListeners', setupEventListeners);
+    step('updateDashboardStats', updateDashboardStats);
+    step('renderActivityHeatmap', renderActivityHeatmap);
+    step('checkBadges', checkBadges);
+    step('loadFirstDeck', () => {
+        if (allDecks.length > 0 && !currentDeck) {
+            currentDeck = allDecks[0];
+            currentStudyFilter = 'all';
+            applyStudyFilter(currentStudyFilter);
+        }
+    });
 });
 
 function initDOM() {
@@ -360,7 +486,7 @@ function initDOM() {
 }
 
 function setupTheme() {
-    const theme = localStorage.getItem('theme') || 'light';
+    const theme = readRaw('theme') || 'light';
     document.documentElement.setAttribute('data-theme', theme);
     if (DOM.themeSwitch) DOM.themeSwitch.checked = (theme === 'dark');
     updateHeaderThemeIcon(theme);
@@ -377,35 +503,36 @@ function updateHeaderThemeIcon(theme) {
 function mergeData() {
     allDecks = [];
     const checkAndAdd = (data) => {
-        if (data && Array.isArray(data)) {
-            allDecks = allDecks.concat(data);
-        }
+        if (!Array.isArray(data)) return;
+        data.forEach((deck) => {
+            if (!isPlainObject(deck) || typeof deck.ten !== 'string' || !deck.ten.trim() || !Array.isArray(deck.items)) {
+                console.warn('[mergeData] Bỏ qua bộ thẻ không hợp lệ:', deck);
+                return;
+            }
+            if (deck.items.length === 0) {
+                console.warn('[mergeData] Bộ thẻ rỗng:', deck.ten);
+            }
+            allDecks.push(deck);
+        });
     };
 
-    // 1. Nạp từ các biến toàn cục window
     for (let i = 1; i <= 20; i++) {
         const varName = `group_${i}_decks`;
-        if (typeof window[varName] !== 'undefined' && Array.isArray(window[varName])) {
+        if (Array.isArray(window[varName])) {
             checkAndAdd(window[varName]);
         }
     }
 
-    // 2. Dự phòng kiểm tra biến trực tiếp
-    if (allDecks.length === 0) {
-        for (let i = 1; i <= 20; i++) {
-            try {
-                const decksVar = window[`group_${i}_decks`] || eval(`typeof group_${i}_decks !== 'undefined' ? group_${i}_decks : null`);
-                if (decksVar) checkAndAdd(decksVar);
-            } catch (e) {}
-        }
-    }
-
-    // 3. Nạp thêm các bài học tự tạo từ người dùng
-    if (customDecks && customDecks.length > 0) {
-        allDecks = allDecks.concat(customDecks);
+    if (Array.isArray(customDecks) && customDecks.length > 0) {
+        checkAndAdd(customDecks);
     }
 
     if (DOM.deckTotalCount) DOM.deckTotalCount.innerText = `${allDecks.length} bài`;
+
+    if (allDecks.length === 0 && !emptyDecksWarned) {
+        emptyDecksWarned = true;
+        showToast('Không tải được dữ liệu từ vựng. Kiểm tra kết nối rồi tải lại trang.', 'warning');
+    }
 }
 
 function populateQuizDecks() {
@@ -487,7 +614,7 @@ function renderDeckList(data, target) {
         
         li.innerHTML = `
             <div class="deck-info">
-                <strong>${deck.ten}</strong>
+                <strong>${esc(deck.ten)}</strong>
                 <span class="deck-meta">
                     <i class="fa-regular fa-clone"></i> ${total} từ vựng
                     ${masteredCount > 0 ? ` &bull; <span style="color: var(--success); font-weight:600;"><i class="fa-solid fa-check"></i> ${masteredCount} đã thuộc</span>` : ''}
@@ -632,8 +759,8 @@ function renderDeckCarousel(decksData) {
                     </div>
                 </div>
                 <div>
-                    <div class="cover-icon">${icon}</div>
-                    <h3 class="cover-title">${deck.ten}</h3>
+                    <div class="cover-icon">${esc(icon)}</div>
+                    <h3 class="cover-title">${esc(deck.ten)}</h3>
                 </div>
             </div>
             <div class="cover-body">
@@ -693,7 +820,7 @@ function renderCarouselPreviewStrip(list) {
         const btn = document.createElement('button');
         btn.style.background = getDeckGradient(k);
         btn.title = `Bộ ${k + 1}: ${x.ten}`;
-        btn.innerHTML = `#${k + 1} ${getDeckIcon(x)}<span class="peek-title">${x.ten}</span>`;
+        btn.innerHTML = `#${k + 1} ${esc(getDeckIcon(x))}<span class="peek-title">${esc(x.ten)}</span>`;
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             navigateCarouselTo(k);
@@ -811,7 +938,7 @@ function exportBackupData() {
         cardNotes,
         studyHistory,
         currentStreak,
-        lastStudyDate: localStorage.getItem('lastStudyDate'),
+        lastStudyDate: readRaw('lastStudyDate'),
         customDecks
     };
 
@@ -826,25 +953,101 @@ function exportBackupData() {
 }
 
 function importBackupData(file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        try {
-            const data = JSON.parse(e.target.result);
-            if (data.masteredCards) localStorage.setItem('masteredCards', JSON.stringify(data.masteredCards));
-            if (data.starredCards) localStorage.setItem('starredCards', JSON.stringify(data.starredCards));
-            if (data.cardNotes) localStorage.setItem('cardNotes', JSON.stringify(data.cardNotes));
-            if (data.studyHistory) localStorage.setItem('studyHistory', JSON.stringify(data.studyHistory));
-            if (data.customDecks) localStorage.setItem('customDecks', JSON.stringify(data.customDecks));
-            if (data.currentStreak) localStorage.setItem('currentStreak', data.currentStreak);
-            if (data.lastStudyDate) localStorage.setItem('lastStudyDate', data.lastStudyDate);
+    if (!file) return;
+    if (file.size === 0) {
+        showToast("File sao lưu đang rỗng!", "error");
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showToast("File sao lưu quá lớn (tối đa 5MB).", "error");
+        return;
+    }
 
-            showToast("Khôi phục dữ liệu thành công! Đang làm mới...", "success", 1800);
-            setTimeout(() => location.reload(), 1200);
-        } catch (err) {
-            showToast("File sao lưu không đúng định dạng JSON!", "error");
-        }
+    const reader = new FileReader();
+    reader.onerror = () => {
+        console.error('[import] Lỗi đọc file:', reader.error);
+        showToast("Không đọc được file, thử lại.", "error");
     };
-    reader.readAsText(file);
+    reader.onabort = () => {
+        console.warn('[import] Đọc file bị hủy.');
+        showToast("Không đọc được file, thử lại.", "error");
+    };
+    reader.onload = (e) => {
+        const rawText = typeof e.target.result === 'string' ? e.target.result.trim() : '';
+        if (!rawText) {
+            showToast("File sao lưu đang rỗng!", "error");
+            return;
+        }
+
+        let data;
+        try {
+            data = JSON.parse(rawText);
+        } catch (err) {
+            console.error('[import] JSON không hợp lệ:', err);
+            showToast("File sao lưu không đúng định dạng JSON!", "error");
+            return;
+        }
+
+        if (!isPlainObject(data)) {
+            console.warn('[import] Dữ liệu JSON không phải object.');
+            showToast("File sao lưu không đúng định dạng JSON!", "error");
+            return;
+        }
+
+        const isStringArray = (arr) => Array.isArray(arr) && arr.every(x => typeof x === 'string');
+        const toSave = [];
+        const checkField = (key, validator) => {
+            if (data[key] === undefined || data[key] === null) return;
+            if (validator(data[key])) {
+                toSave.push([key, data[key]]);
+            } else {
+                console.warn(`[import] Bỏ qua trường "${key}" sai kiểu dữ liệu.`);
+            }
+        };
+
+        checkField('masteredCards', isStringArray);
+        checkField('starredCards', isStringArray);
+        checkField('cardNotes', isPlainObject);
+        checkField('studyHistory', isPlainObject);
+        checkField('customDecks', Array.isArray);
+        if (data.currentStreak !== undefined && data.currentStreak !== null) {
+            if (typeof data.currentStreak === 'number' && Number.isFinite(data.currentStreak) && data.currentStreak >= 0) {
+                toSave.push(['currentStreak', data.currentStreak]);
+            } else {
+                console.warn('[import] Bỏ qua trường "currentStreak" sai kiểu dữ liệu.');
+            }
+        }
+        checkField('lastStudyDate', (v) => typeof v === 'string');
+
+        if (toSave.length === 0) {
+            showToast("File sao lưu không có dữ liệu hợp lệ để khôi phục!", "warning");
+            return;
+        }
+
+        if (!confirm("Khôi phục sẽ ghi đè dữ liệu hiện tại. Tiếp tục?")) return;
+
+        let allSaved = true;
+        for (const [key, val] of toSave) {
+            if (!save(key, val)) {
+                allSaved = false;
+            }
+        }
+
+        if (!allSaved) {
+            showToast("Khôi phục thất bại do không thể lưu dữ liệu.", "error");
+            return;
+        }
+
+        showToast("Khôi phục dữ liệu thành công! Đang làm mới...", "success", 1800);
+        setTimeout(() => location.reload(), 1200);
+    };
+
+    try {
+        reader.readAsText(file);
+    } catch (err) {
+        console.error('[import] Không thể bắt đầu đọc file:', err);
+        showToast("Không đọc được file, thử lại.", "error");
+    }
 }
 
 function openCreateCustomDeckModal() {
@@ -881,8 +1084,9 @@ function deleteCustomDeck(deckId) {
     if (!targetDeck) return;
     if (!confirm(`Bạn có chắc muốn xóa bộ thẻ "${targetDeck.ten}" không?`)) return;
 
-    customDecks = customDecks.filter(d => d.id !== deckId);
-    localStorage.setItem('customDecks', JSON.stringify(customDecks));
+    const nextCustomDecks = customDecks.filter(d => d.id !== deckId);
+    if (!save('customDecks', nextCustomDecks)) return;
+    customDecks = nextCustomDecks;
 
     if (currentDeck && currentDeck.id === deckId) {
         currentDeck = null;
@@ -896,6 +1100,7 @@ function deleteCustomDeck(deckId) {
 }
 
 function saveCustomDeck() {
+    if (!DOM.customDeckTitle || !DOM.customDeckWords || !DOM.customDeckModal) return;
     const title = (DOM.customDeckTitle.value || '').trim();
     const rawWords = (DOM.customDeckWords.value || '').trim();
 
@@ -940,11 +1145,15 @@ function saveCustomDeck() {
     }
 
     let savedDeck;
+    let nextCustomDecks;
     if (existingDeck) {
-        existingDeck.ten = `⭐ ${title}`;
-        existingDeck.items = items;
-        existingDeck.isCustom = true;
-        savedDeck = existingDeck;
+        savedDeck = {
+            ...existingDeck,
+            ten: `⭐ ${title}`,
+            items: items,
+            isCustom: true
+        };
+        nextCustomDecks = customDecks.map(d => d.id === existingDeck.id ? savedDeck : d);
     } else {
         savedDeck = {
             id: `custom_deck_${Date.now()}`,
@@ -952,10 +1161,11 @@ function saveCustomDeck() {
             isCustom: true,
             items: items
         };
-        customDecks.push(savedDeck);
+        nextCustomDecks = [...customDecks, savedDeck];
     }
 
-    localStorage.setItem('customDecks', JSON.stringify(customDecks));
+    if (!save('customDecks', nextCustomDecks)) return;
+    customDecks = nextCustomDecks;
 
     const wasEditing = Boolean(editingCustomDeckId);
     editingCustomDeckId = null;
@@ -997,14 +1207,14 @@ function renderWordSearchList(results, target) {
             <div class="deck-info" style="width: 100%;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <strong style="color: var(--primary); font-size:1.25rem;">${word.term}</strong>
+                        <strong style="color: var(--primary); font-size:1.25rem;">${esc(word.term)}</strong>
                         ${isS ? '<i class="fa-solid fa-star" style="color:var(--warning); font-size:0.9rem;"></i>' : ''}
                     </div>
-                    <span style="font-size:0.75rem; background: var(--primary-light); color: var(--primary); padding:3px 10px; border-radius:12px; font-weight:700;">${word.pos || 'VOCAB'}</span>
+                    <span style="font-size:0.75rem; background: var(--primary-light); color: var(--primary); padding:3px 10px; border-radius:12px; font-weight:700;">${esc(word.pos || 'VOCAB')}</span>
                 </div>
-                <div style="font-size:0.95rem; font-weight:600; color: var(--text-main); margin-bottom: 4px;">${word.meaning_vi}</div>
+                <div style="font-size:0.95rem; font-weight:600; color: var(--text-main); margin-bottom: 4px;">${esc(word.meaning_vi)}</div>
                 <div style="font-size:0.85rem; color: var(--text-muted); display:flex; justify-content:space-between;">
-                    <span>Bài: ${deck.ten}</span>
+                    <span>Bài: ${esc(deck.ten)}</span>
                     <span>${isM ? '<i class="fa-solid fa-check" style="color:var(--success)"></i> Đã thuộc' : ''}</span>
                 </div>
             </div>
@@ -1135,6 +1345,10 @@ function setupNavigation() {
 }
 
 function loadDeck(deck) {
+    if (!deck || !Array.isArray(deck.items) || deck.items.length === 0) {
+        showToast("Bộ thẻ này chưa có từ vựng để học!", "warning");
+        return;
+    }
     currentDeck = deck; 
     currentStudyFilter = 'all';
     applyStudyFilter(currentStudyFilter);
@@ -1249,10 +1463,18 @@ function normalizeSpeechText(str) {
 }
 
 function stopPronunciationCheck() {
+    if (micTimeoutId) {
+        clearTimeout(micTimeoutId);
+        micTimeoutId = null;
+    }
     isListeningMic = false;
     if (DOM.micCheckBtn) DOM.micCheckBtn.classList.remove('listening');
     if (speechRecognition) {
-        try { speechRecognition.abort(); } catch (e) {}
+        try {
+            speechRecognition.abort();
+        } catch (err) {
+            console.warn('[mic] Lỗi dừng nhận diện:', err);
+        }
         speechRecognition = null;
     }
 }
@@ -1271,16 +1493,39 @@ function togglePronunciationCheck() {
 
     if (!currentDeckItems || !currentDeckItems[currentCardIndex]) return;
     const targetItem = currentDeckItems[currentCardIndex];
+    const startedCardId = targetItem.id;
     const expectedNorm = normalizeSpeechText(targetItem.term);
+    if (!expectedNorm) return;
+
+    const isSameCard = () => {
+        const cur = currentDeckItems && currentDeckItems[currentCardIndex];
+        return Boolean(cur && cur.id === startedCardId);
+    };
+
+    const showMicFeedback = (cls, html) => {
+        if (!isSameCard() || !DOM.micFeedback) return;
+        DOM.micFeedback.style.display = 'inline-flex';
+        DOM.micFeedback.className = `mic-feedback ${cls}`;
+        DOM.micFeedback.innerHTML = html;
+    };
+
+    const expectedWords = expectedNorm.split(' ').filter(Boolean);
+    const matchesTranscript = (t) => {
+        const norm = normalizeSpeechText(t);
+        if (!expectedNorm || !norm) return false;
+        if (norm === expectedNorm) return true;
+        const spokenWords = norm.split(' ').filter(Boolean);
+        if (spokenWords.length < expectedWords.length) return false;
+        for (let i = 0; i <= spokenWords.length - expectedWords.length; i++) {
+            if (expectedWords.every((w, j) => spokenWords[i + j] === w)) return true;
+        }
+        return false;
+    };
 
     stopPronunciationCheck();
     isListeningMic = true;
     if (DOM.micCheckBtn) DOM.micCheckBtn.classList.add('listening');
-    if (DOM.micFeedback) {
-        DOM.micFeedback.style.display = 'inline-flex';
-        DOM.micFeedback.className = 'mic-feedback listening';
-        DOM.micFeedback.innerHTML = '<i class="fa-solid fa-wave-square"></i> Đang nghe bạn đọc...';
-    }
+    showMicFeedback('listening', '<i class="fa-solid fa-wave-square"></i> Đang nghe bạn đọc...');
 
     const recognition = new SpeechRecognition();
     speechRecognition = recognition;
@@ -1288,45 +1533,56 @@ function togglePronunciationCheck() {
     recognition.interimResults = false;
     recognition.maxAlternatives = 3;
 
+    micTimeoutId = setTimeout(() => {
+        if (!isListeningMic) return;
+        stopPronunciationCheck();
+        showMicFeedback('error', '<i class="fa-solid fa-microphone-slash"></i> Không nghe thấy gì, bấm micro thử lại.');
+    }, 8000);
+
     recognition.onresult = (event) => {
+        if (micTimeoutId) { clearTimeout(micTimeoutId); micTimeoutId = null; }
+        if (!isSameCard()) return;
         const results = event.results[0];
         const transcripts = [];
         for (let i = 0; i < results.length; i++) {
             transcripts.push(results[i].transcript);
         }
         const bestText = transcripts[0] || '';
-        const matched = transcripts.some(t => {
-            const norm = normalizeSpeechText(t);
-            return norm === expectedNorm || norm.includes(expectedNorm) || expectedNorm.includes(norm);
-        });
+        const matched = transcripts.some(matchesTranscript);
 
-        if (DOM.micFeedback) {
-            DOM.micFeedback.style.display = 'inline-flex';
-            if (matched) {
-                DOM.micFeedback.className = 'mic-feedback success';
-                DOM.micFeedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Chuẩn xác! ("${bestText}")`;
-                AudioFX.playCorrect();
-            } else {
-                DOM.micFeedback.className = 'mic-feedback error';
-                DOM.micFeedback.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Nghe thành: "${bestText}". Thử lại nhé!`;
-                AudioFX.playWrong();
-            }
+        if (matched) {
+            showMicFeedback('success', `<i class="fa-solid fa-circle-check"></i> Chuẩn xác! ("${esc(bestText)}")`);
+            AudioFX.playCorrect();
+        } else {
+            showMicFeedback('error', `<i class="fa-solid fa-circle-xmark"></i> Nghe thành: "${esc(bestText)}". Thử lại nhé!`);
+            AudioFX.playWrong();
         }
     };
 
     recognition.onerror = (event) => {
-        if (event.error === 'not-allowed') {
+        if (micTimeoutId) { clearTimeout(micTimeoutId); micTimeoutId = null; }
+        isListeningMic = false;
+        if (DOM.micCheckBtn) DOM.micCheckBtn.classList.remove('listening');
+        speechRecognition = null;
+
+        if (event.error === 'aborted') return;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
             showToast("Bạn cần cấp quyền Micro cho trình duyệt để luyện phát âm!", "warning");
-        } else if (event.error !== 'aborted') {
-            if (DOM.micFeedback) {
-                DOM.micFeedback.style.display = 'inline-flex';
-                DOM.micFeedback.className = 'mic-feedback error';
-                DOM.micFeedback.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> Chưa nghe rõ, bấm micro thử lại!';
-            }
+            showMicFeedback('error', '<i class="fa-solid fa-microphone-slash"></i> Chưa được cấp quyền Micro.');
+        } else if (event.error === 'no-speech') {
+            showMicFeedback('error', '<i class="fa-solid fa-microphone-slash"></i> Không nghe thấy gì, bấm micro thử lại.');
+        } else if (event.error === 'network') {
+            showMicFeedback('error', '<i class="fa-solid fa-microphone-slash"></i> Lỗi mạng khi nhận diện giọng nói. Thử lại sau!');
+        } else if (event.error === 'audio-capture') {
+            showMicFeedback('error', '<i class="fa-solid fa-microphone-slash"></i> Không tìm thấy micro. Kiểm tra thiết bị ghi âm.');
+        } else {
+            console.warn('[mic] Lỗi nhận diện:', event.error);
+            showMicFeedback('error', '<i class="fa-solid fa-microphone-slash"></i> Chưa nghe rõ, bấm micro thử lại!');
         }
     };
 
     recognition.onend = () => {
+        if (micTimeoutId) { clearTimeout(micTimeoutId); micTimeoutId = null; }
         isListeningMic = false;
         if (DOM.micCheckBtn) DOM.micCheckBtn.classList.remove('listening');
         speechRecognition = null;
@@ -1335,6 +1591,7 @@ function togglePronunciationCheck() {
     try {
         recognition.start();
     } catch (err) {
+        console.warn('[mic] Không thể khởi động Micro:', err);
         stopPronunciationCheck();
         showToast("Không thể khởi động Micro. Hãy thử lại!", "error");
     }
@@ -1386,12 +1643,11 @@ function toggleStarCurrentCard() {
     if (!currentDeckItems || !currentDeckItems[currentCardIndex]) return;
     const id = currentDeckItems[currentCardIndex].id;
     const idx = starredCards.indexOf(id);
-    if (idx > -1) {
-        starredCards.splice(idx, 1);
-    } else {
-        starredCards.push(id);
-    }
-    localStorage.setItem('starredCards', JSON.stringify(starredCards));
+    const nextStarred = idx > -1
+        ? starredCards.filter((_, i) => i !== idx)
+        : [...starredCards, id];
+    if (!save('starredCards', nextStarred)) return;
+    starredCards = nextStarred;
     updateCardStatusUI();
     checkBadges();
 }
@@ -1673,12 +1929,16 @@ function setupEventListeners() {
             if (!currentDeckItems || !currentDeckItems[currentCardIndex]) return;
             const id = currentDeckItems[currentCardIndex].id;
             const val = DOM.cardNoteInput.value.trim();
+            const prev = cardNotes[id];
             if (val) {
                 cardNotes[id] = val;
             } else {
                 delete cardNotes[id];
             }
-            localStorage.setItem('cardNotes', JSON.stringify(cardNotes));
+            if (!save('cardNotes', cardNotes)) {
+                if (prev === undefined) delete cardNotes[id];
+                else cardNotes[id] = prev;
+            }
         });
     }
 
@@ -1818,6 +2078,7 @@ function setupEventListeners() {
         DOM.importFileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
                 importBackupData(e.target.files[0]);
+                e.target.value = '';
             }
         });
     }
@@ -1913,8 +2174,9 @@ function setupEventListeners() {
             if (!currentDeckItems || !currentDeckItems[currentCardIndex]) return;
             const id = currentDeckItems[currentCardIndex].id;
             if (!masteredCards.includes(id)) { 
-                masteredCards.push(id); 
-                localStorage.setItem('masteredCards', JSON.stringify(masteredCards)); 
+                const nextMastered = [...masteredCards, id];
+                if (!save('masteredCards', nextMastered)) return;
+                masteredCards = nextMastered;
                 updateDashboardStats(); 
                 checkBadges();
             }
@@ -1930,8 +2192,9 @@ function setupEventListeners() {
             const id = currentDeckItems[currentCardIndex].id;
             const idx = masteredCards.indexOf(id);
             if (idx > -1) { 
-                masteredCards.splice(idx, 1); 
-                localStorage.setItem('masteredCards', JSON.stringify(masteredCards)); 
+                const nextMastered = masteredCards.filter((_, i) => i !== idx);
+                if (!save('masteredCards', nextMastered)) return;
+                masteredCards = nextMastered;
                 updateDashboardStats(); 
                 checkBadges();
             }
@@ -1943,8 +2206,11 @@ function setupEventListeners() {
     if (DOM.themeSwitch) {
         DOM.themeSwitch.addEventListener('change', (e) => {
             const theme = e.target.checked ? 'dark' : 'light';
+            if (!save('theme', theme)) {
+                e.target.checked = (document.documentElement.getAttribute('data-theme') === 'dark');
+                return;
+            }
             document.documentElement.setAttribute('data-theme', theme);
-            localStorage.setItem('theme', theme);
             updateHeaderThemeIcon(theme);
         });
     }
@@ -1953,8 +2219,8 @@ function setupEventListeners() {
         DOM.headerThemeBtn.addEventListener('click', () => {
             const current = document.documentElement.getAttribute('data-theme') || 'light';
             const nextTheme = current === 'dark' ? 'light' : 'dark';
+            if (!save('theme', nextTheme)) return;
             document.documentElement.setAttribute('data-theme', nextTheme);
-            localStorage.setItem('theme', nextTheme);
             if (DOM.themeSwitch) DOM.themeSwitch.checked = (nextTheme === 'dark');
             updateHeaderThemeIcon(nextTheme);
         });
@@ -1963,11 +2229,27 @@ function setupEventListeners() {
     if (DOM.fullscreenBtn) {
         DOM.fullscreenBtn.addEventListener('click', () => {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-                DOM.fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress"></i> <span>Thu nhỏ</span>';
-            } else {
-                if (document.exitFullscreen) document.exitFullscreen();
-                DOM.fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand"></i> <span>Toàn màn hình</span>';
+                if (!document.documentElement.requestFullscreen) {
+                    showToast('Trình duyệt không hỗ trợ chế độ toàn màn hình.', 'warning');
+                    return;
+                }
+                document.documentElement.requestFullscreen()
+                    .then(() => {
+                        DOM.fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress"></i> <span>Thu nhỏ</span>';
+                    })
+                    .catch((err) => {
+                        console.warn('[fullscreen] Không thể vào toàn màn hình:', err);
+                        showToast('Không thể bật chế độ toàn màn hình.', 'warning');
+                    });
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen()
+                    .then(() => {
+                        DOM.fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand"></i> <span>Toàn màn hình</span>';
+                    })
+                    .catch((err) => {
+                        console.warn('[fullscreen] Không thể thoát toàn màn hình:', err);
+                        showToast('Không thể thoát chế độ toàn màn hình.', 'warning');
+                    });
             }
         });
     }
@@ -1989,38 +2271,59 @@ function setupEventListeners() {
 
     if (DOM.voiceAccentSelect) {
         DOM.voiceAccentSelect.addEventListener('change', (e) => {
-            voiceAccent = e.target.value || 'US';
-            localStorage.setItem('voiceAccent', voiceAccent);
+            const nextAccent = e.target.value || 'US';
+            if (!save('voiceAccent', nextAccent)) {
+                DOM.voiceAccentSelect.value = voiceAccent;
+                return;
+            }
+            voiceAccent = nextAccent;
             initVoices();
         });
     }
 
     if (DOM.sfxSwitch) {
         DOM.sfxSwitch.addEventListener('change', (e) => {
-            sfxEnabled = e.target.checked;
-            localStorage.setItem('sfxEnabled', sfxEnabled);
+            const nextSfx = e.target.checked;
+            if (!save('sfxEnabled', nextSfx)) {
+                e.target.checked = sfxEnabled;
+                return;
+            }
+            sfxEnabled = nextSfx;
         });
     }
 
     if (DOM.speechRateSelect) {
         DOM.speechRateSelect.addEventListener('change', (e) => {
-            speechRate = parseFloat(e.target.value) || 0.9;
-            localStorage.setItem('speechRate', speechRate);
+            const nextRate = parseFloat(e.target.value) || 0.9;
+            if (!save('speechRate', nextRate)) {
+                DOM.speechRateSelect.value = String(speechRate);
+                return;
+            }
+            speechRate = nextRate;
         });
     }
 
     if (DOM.resetStatsBtn) {
         DOM.resetStatsBtn.addEventListener('click', () => {
-            if (confirm("Bạn có chắc muốn xóa toàn bộ tiến độ học tập và chuỗi ngày không?")) { 
-                localStorage.removeItem('masteredCards');
-                localStorage.removeItem('starredCards');
-                localStorage.removeItem('studyHistory');
-                localStorage.removeItem('currentStreak');
-                localStorage.removeItem('lastStudyDate');
+            if (confirm("Bạn có chắc muốn xóa toàn bộ tiến độ học tập, ghi chú và chuỗi ngày không?")) {
+                try {
+                    localStorage.removeItem('masteredCards');
+                    localStorage.removeItem('starredCards');
+                    localStorage.removeItem('cardNotes');
+                    localStorage.removeItem('studyHistory');
+                    localStorage.removeItem('currentStreak');
+                    localStorage.removeItem('lastStudyDate');
+                } catch (err) {
+                    console.error('[storage] Lỗi xóa tiến độ:', err);
+                    showToast('Không xóa được dữ liệu (bộ nhớ trình duyệt bị chặn).', 'error');
+                    return;
+                }
                 masteredCards = [];
                 starredCards = [];
+                cardNotes = {};
                 studyHistory = {};
                 currentStreak = 0;
+                if (DOM.cardNoteInput) DOM.cardNoteInput.value = '';
                 updateDashboardStats();
                 checkStreak();
                 renderActivityHeatmap();
