@@ -86,7 +86,6 @@ body {
 #app {
     display: flex;
     min-height: 100vh;
-    padding-left: 270px;
 }
 
 /* SIDEBAR */
@@ -98,8 +97,6 @@ body {
     display: flex;
     flex-direction: column;
     position: fixed;
-    top: 0;
-    left: 0;
     height: 100vh;
     z-index: 100;
     box-shadow: var(--shadow-sm);
@@ -190,7 +187,7 @@ body {
 /* MAIN CONTENT */
 .main-content {
     flex: 1;
-    margin: 0 auto;
+    margin-left: 270px;
     padding: 35px 50px 60px 50px;
     max-width: 1160px;
 }
@@ -1540,10 +1537,6 @@ input:checked + .slider:before {
 
 /* RESPONSIVE MOBILE */
 @media (max-width: 768px) {
-    #app {
-        padding-left: 0;
-    }
-
     .sidebar {
         display: none;
     }

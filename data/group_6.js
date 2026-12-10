@@ -204,9 +204,6 @@
     {id:"opinions_feelings-034", term:"express", pos:"v", ipa:"/ɪkspɹɛs/", meaning_vi:"bày tỏ", example:"Express yourself."},
     {id:"opinions_feelings-035", term:"share", pos:"v", ipa:"/ʃɛɹ/", meaning_vi:"chia sẻ", example:"Share your opinion."},
     {id:"opinions_feelings-036", term:"support", pos:"v", ipa:"/sʌpɔɹt/", meaning_vi:"ủng hộ", example:"I support you."},
-    {id:"opinions_feelings-037", term:"respect", pos:"v", ipa:"/ɹɪspɛkt/", meaning_vi:"tôn trọng", example:"I respect your opinion."},
-    {id:"opinions_feelings-038", term:"honest", pos:"adj", ipa:"/ˈɑnɪst/", meaning_vi:"thành thật", example:"Be honest with me."},
-    {id:"opinions_feelings-039", term:"proud", pos:"adj", ipa:"/pɹaʊd/", meaning_vi:"tự hào", example:"I am proud of you."},
-    {id:"opinions_feelings-040", term:"disappointed", pos:"adj", ipa:"/dɪsəpɔɪntɪd/", meaning_vi:"thất vọng", example:"I was disappointed."}
+    {id:"opinions_feelings-037", term:"respect", pos:"v", ipa:"/ɹɪspɛkt/", meaning_vi:"tôn trọng", example:"I respect your opinion."}
   ]}
 ];

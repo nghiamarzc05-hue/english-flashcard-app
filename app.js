@@ -28,6 +28,15 @@ let isListeningMic = false;
 // ========================================================
 // THÔNG BÁO TOAST MƯỢT MÀ (THAY THẾ ALERT MẶC ĐỊNH)
 // ========================================================
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function showToast(message, type = 'info', duration = 3200) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
@@ -41,7 +50,7 @@ function showToast(message, type = 'info', duration = 3200) {
 
     const toast = document.createElement('div');
     toast.className = `toast-item toast-${type}`;
-    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -487,7 +496,7 @@ function renderDeckList(data, target) {
         
         li.innerHTML = `
             <div class="deck-info">
-                <strong>${deck.ten}</strong>
+                <strong>${escapeHtml(deck.ten)}</strong>
                 <span class="deck-meta">
                     <i class="fa-regular fa-clone"></i> ${total} từ vựng
                     ${masteredCount > 0 ? ` &bull; <span style="color: var(--success); font-weight:600;"><i class="fa-solid fa-check"></i> ${masteredCount} đã thuộc</span>` : ''}
@@ -633,7 +642,7 @@ function renderDeckCarousel(decksData) {
                 </div>
                 <div>
                     <div class="cover-icon">${icon}</div>
-                    <h3 class="cover-title">${deck.ten}</h3>
+                    <h3 class="cover-title">${escapeHtml(deck.ten)}</h3>
                 </div>
             </div>
             <div class="cover-body">
@@ -693,7 +702,7 @@ function renderCarouselPreviewStrip(list) {
         const btn = document.createElement('button');
         btn.style.background = getDeckGradient(k);
         btn.title = `Bộ ${k + 1}: ${x.ten}`;
-        btn.innerHTML = `#${k + 1} ${getDeckIcon(x)}<span class="peek-title">${x.ten}</span>`;
+        btn.innerHTML = `#${k + 1} ${getDeckIcon(x)}<span class="peek-title">${escapeHtml(x.ten)}</span>`;
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             navigateCarouselTo(k);
@@ -830,13 +839,14 @@ function importBackupData(file) {
     reader.onload = (e) => {
         try {
             const data = JSON.parse(e.target.result);
-            if (data.masteredCards) localStorage.setItem('masteredCards', JSON.stringify(data.masteredCards));
-            if (data.starredCards) localStorage.setItem('starredCards', JSON.stringify(data.starredCards));
-            if (data.cardNotes) localStorage.setItem('cardNotes', JSON.stringify(data.cardNotes));
-            if (data.studyHistory) localStorage.setItem('studyHistory', JSON.stringify(data.studyHistory));
-            if (data.customDecks) localStorage.setItem('customDecks', JSON.stringify(data.customDecks));
-            if (data.currentStreak) localStorage.setItem('currentStreak', data.currentStreak);
-            if (data.lastStudyDate) localStorage.setItem('lastStudyDate', data.lastStudyDate);
+            if (Array.isArray(data.masteredCards)) localStorage.setItem('masteredCards', JSON.stringify(data.masteredCards));
+            if (Array.isArray(data.starredCards)) localStorage.setItem('starredCards', JSON.stringify(data.starredCards));
+            if (data.cardNotes && typeof data.cardNotes === 'object' && !Array.isArray(data.cardNotes)) localStorage.setItem('cardNotes', JSON.stringify(data.cardNotes));
+            if (data.studyHistory && typeof data.studyHistory === 'object' && !Array.isArray(data.studyHistory)) localStorage.setItem('studyHistory', JSON.stringify(data.studyHistory));
+            if (Array.isArray(data.customDecks)) localStorage.setItem('customDecks', JSON.stringify(data.customDecks));
+            if (typeof data.currentStreak === 'number' && !Number.isNaN(data.currentStreak)) localStorage.setItem('currentStreak', String(data.currentStreak));
+            if (data.lastStudyDate === null) localStorage.removeItem('lastStudyDate');
+            else if (typeof data.lastStudyDate === 'string') localStorage.setItem('lastStudyDate', data.lastStudyDate);
 
             showToast("Khôi phục dữ liệu thành công! Đang làm mới...", "success", 1800);
             setTimeout(() => location.reload(), 1200);
@@ -997,22 +1007,25 @@ function renderWordSearchList(results, target) {
             <div class="deck-info" style="width: 100%;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <strong style="color: var(--primary); font-size:1.25rem;">${word.term}</strong>
+                        <strong style="color: var(--primary); font-size:1.25rem;">${escapeHtml(word.term)}</strong>
                         ${isS ? '<i class="fa-solid fa-star" style="color:var(--warning); font-size:0.9rem;"></i>' : ''}
                     </div>
-                    <span style="font-size:0.75rem; background: var(--primary-light); color: var(--primary); padding:3px 10px; border-radius:12px; font-weight:700;">${word.pos || 'VOCAB'}</span>
+                    <span style="font-size:0.75rem; background: var(--primary-light); color: var(--primary); padding:3px 10px; border-radius:12px; font-weight:700;">${escapeHtml(word.pos || 'VOCAB')}</span>
                 </div>
-                <div style="font-size:0.95rem; font-weight:600; color: var(--text-main); margin-bottom: 4px;">${word.meaning_vi}</div>
+                <div style="font-size:0.95rem; font-weight:600; color: var(--text-main); margin-bottom: 4px;">${escapeHtml(word.meaning_vi)}</div>
                 <div style="font-size:0.85rem; color: var(--text-muted); display:flex; justify-content:space-between;">
-                    <span>Bài: ${deck.ten}</span>
+                    <span>Bài: ${escapeHtml(deck.ten)}</span>
                     <span>${isM ? '<i class="fa-solid fa-check" style="color:var(--success)"></i> Đã thuộc' : ''}</span>
                 </div>
             </div>
         `;
         li.addEventListener('click', () => {
             currentDeck = deck;
-            const idx = deck.items.findIndex(it => it.id === word.id);
+            currentStudyFilter = 'all';
+            currentDeckItems = [...(deck.items || [])];
+            const idx = currentDeckItems.findIndex(it => it.id === word.id);
             currentCardIndex = idx >= 0 ? idx : 0;
+            updateFilterCounters();
             const studyBtn = document.querySelector('[data-view="study"]');
             if (studyBtn) studyBtn.click();
             showCard();
@@ -1065,14 +1078,10 @@ function studyStarredOnly() {
     });
 
     if (starredItems.length === 0) return;
-    currentDeck = {
+    loadDeck({
         ten: "⭐ Từ Vựng Cần Ôn Tập",
         items: starredItems
-    };
-    currentCardIndex = 0;
-    const studyBtn = document.querySelector('[data-view="study"]');
-    if (studyBtn) studyBtn.click();
-    showCard();
+    });
 }
 
 function setupNavigation() {
@@ -1450,6 +1459,7 @@ function runAutoPlayCycle() {
         if (!isAutoPlaying) return;
         if (DOM.flashcard && !DOM.flashcard.classList.contains('is-flipped')) {
             DOM.flashcard.classList.add('is-flipped');
+            isFlipped = true;
             AudioFX.playFlip();
         }
 
@@ -2050,10 +2060,18 @@ function setupEventListeners() {
 }
 
 function updateDashboardStats() {
-    if (DOM.statMastered) DOM.statMastered.innerText = masteredCards.length;
-    let total = 0; 
-    allDecks.forEach(d => { if (d && d.items) total += d.items.length; });
-    if (total > 0 && DOM.statProgress) {
-        DOM.statProgress.innerText = `${Math.round((masteredCards.length / total) * 100)}%`;
+    const validIds = new Set();
+    allDecks.forEach(d => {
+        if (d && Array.isArray(d.items)) {
+            d.items.forEach(item => {
+                if (item && item.id) validIds.add(item.id);
+            });
+        }
+    });
+    const total = validIds.size;
+    const validMasteredCount = masteredCards.filter(id => validIds.has(id)).length;
+    if (DOM.statMastered) DOM.statMastered.innerText = validMasteredCount;
+    if (DOM.statProgress) {
+        DOM.statProgress.innerText = total > 0 ? `${Math.round((validMasteredCount / total) * 100)}%` : '0%';
     }
 }
