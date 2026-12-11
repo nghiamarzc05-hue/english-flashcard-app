@@ -69,18 +69,28 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+html {
+    background-color: var(--bg-main);
+    overflow-x: hidden;
+    width: 100%;
+}
+
 body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-main);
     color: var(--text-main);
     transition: background-color var(--transition), color var(--transition);
     overflow-x: hidden;
+    width: 100%;
+    min-height: 100vh;
     line-height: 1.5;
     background-image: 
         radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.08) 0px, transparent 50%),
         radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.06) 0px, transparent 50%),
         radial-gradient(at 50% 100%, rgba(124, 58, 237, 0.07) 0px, transparent 50%);
-    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: scroll;
 }
 
 #app {
@@ -311,7 +321,9 @@ body {
 
 /* HERO WELCOME BANNER */
 .hero-banner {
-    background: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(124, 58, 237, 0.12) 50%, rgba(236, 72, 153, 0.08) 100%);
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(124, 58, 237, 0.12) 50%, rgba(236, 72, 153, 0.08) 100%), var(--bg-card);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
     border: 1px solid rgba(79, 70, 229, 0.2);
     border-radius: var(--radius-lg);
     padding: 32px 38px;
@@ -325,7 +337,9 @@ body {
 }
 
 [data-theme="dark"] .hero-banner {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.18) 50%, rgba(236, 72, 153, 0.12) 100%);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.2) 50%, rgba(236, 72, 153, 0.14) 100%), var(--bg-card);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
     border-color: rgba(99, 102, 241, 0.3);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
@@ -354,11 +368,15 @@ body {
 }
 
 .hero-desc {
-    color: var(--text-muted);
+    color: #334155;
     font-size: 0.98rem;
     max-width: 540px;
     margin-bottom: 22px;
     line-height: 1.6;
+}
+
+[data-theme="dark"] .hero-desc {
+    color: #CBD5E1;
 }
 
 .hero-actions {
@@ -1550,13 +1568,26 @@ input:checked + .slider:before {
 
     .main-content {
         margin-left: 0;
-        padding: 20px 16px 120px 16px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 20px 16px calc(150px + env(safe-area-inset-bottom, 0px)) 16px;
     }
 
     .hero-banner {
         flex-direction: column;
         padding: 24px 20px;
         text-align: center;
+        width: 100%;
+    }
+
+    .hero-content {
+        width: 100%;
+    }
+
+    .section-heading-wrap {
+        flex-wrap: wrap;
+        gap: 12px;
     }
 
     .hero-desc {
@@ -1946,9 +1977,13 @@ input:checked + .slider:before {
 }
 
 @media (max-width: 700px) {
+    .cover-stage {
+        padding-bottom: 12px;
+        margin-bottom: 24px;
+    }
     .cover-arrow {
         top: auto;
-        bottom: -64px;
+        bottom: 12px;
     }
     .cover-arrow.prev {
         left: 6px;
@@ -1957,7 +1992,8 @@ input:checked + .slider:before {
         right: 6px;
     }
     .cover-count {
-        margin-top: 74px;
+        margin-top: 20px;
+        line-height: 44px;
     }
     .cover-title {
         font-size: 22px;
