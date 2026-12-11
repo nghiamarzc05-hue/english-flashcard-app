@@ -98,12 +98,13 @@ function restoreRaw(key, prevRaw) {
     if (prevRaw === null) {
         try {
             localStorage.removeItem(key);
+            return true;
         } catch (err) {
             console.error(`[storage] Lỗi hoàn tác xóa key "${key}":`, err);
+            return false;
         }
-    } else {
-        save(key, prevRaw, true);
     }
+    return save(key, prevRaw, true);
 }
 
 // ========================================================
@@ -347,6 +348,7 @@ function checkStreak() {
             console.warn('[streak] Ngày lastStudyDate không hợp lệ, đặt lại streak về 0:', lastDate);
             currentStreak = 0;
             save('currentStreak', 0);
+            restoreRaw('lastStudyDate', null);
         } else {
             const last = new Date(lastDate);
             const cur = new Date(today);
@@ -1108,8 +1110,11 @@ function importBackupData(file) {
         }
 
         if (!allSaved) {
-            writtenKeys.forEach((k) => restoreRaw(k, prevRawMap.get(k)));
+            const restored = writtenKeys.map((k) => restoreRaw(k, prevRawMap.get(k)));
             showToast("Khôi phục thất bại do không thể lưu dữ liệu.", "error");
+            if (restored.some((ok) => !ok)) {
+                showToast("Không thể hoàn tác dữ liệu cũ. Hãy kiểm tra dung lượng lưu trữ trình duyệt!", "warning");
+            }
             return;
         }
 
@@ -1178,8 +1183,11 @@ function deleteCustomDeck(deckId) {
     const writtenKeys = [];
     for (const [k, v] of updates) {
         if (!save(k, v, true)) {
-            writtenKeys.forEach((wk) => restoreRaw(wk, prevRawMap.get(wk)));
+            const restored = writtenKeys.map((wk) => restoreRaw(wk, prevRawMap.get(wk)));
             showToast('Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).', 'error');
+            if (restored.some((ok) => !ok)) {
+                showToast('Không thể hoàn tác dữ liệu cũ. Hãy kiểm tra dung lượng lưu trữ trình duyệt!', 'warning');
+            }
             return;
         }
         writtenKeys.push(k);
