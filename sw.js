@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcard-pro-v22';
+const CACHE_NAME = 'flashcard-pro-v23';
 const ASSETS = [
     './',
     './index.html',
@@ -45,14 +45,23 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
     e.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
-                keys.map((key) => {
-                    if (key !== CACHE_NAME) {
-                        return caches.delete(key);
+        caches.open(CACHE_NAME).then((cache) => {
+            return Promise.all(ASSETS.map((url) => cache.match(url)))
+                .then((matches) => {
+                    if (!matches.every(Boolean)) {
+                        console.warn('[sw] Cache mới chưa đủ asset, giữ cache cũ để phục vụ offline.');
+                        return;
                     }
-                })
-            );
+                    return caches.keys().then((keys) => {
+                        return Promise.all(
+                            keys.map((key) => {
+                                if (key !== CACHE_NAME) {
+                                    return caches.delete(key);
+                                }
+                            })
+                        );
+                    });
+                });
         }).then(() => self.clients.claim())
     );
 });
