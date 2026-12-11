@@ -107,6 +107,47 @@ function restoreRaw(key, prevRaw) {
     return save(key, prevRaw, true);
 }
 
+function pruneOrphanCustomIds() {
+    if (!Array.isArray(customDecks) || readRaw('customDecks') === null) return;
+    const ids = new Set();
+    customDecks.forEach((deck) => {
+        (deck.items || []).forEach((it) => { if (it && it.id) ids.add(it.id); });
+    });
+    const isOrphan = (id) => typeof id === 'string' && id.startsWith('custom_') && !ids.has(id);
+    const nextMastered = masteredCards.filter((id) => !isOrphan(id));
+    const nextStarred = starredCards.filter((id) => !isOrphan(id));
+    const nextNotes = {};
+    Object.keys(cardNotes).forEach((id) => { if (!isOrphan(id)) nextNotes[id] = cardNotes[id]; });
+    if (nextMastered.length === masteredCards.length && nextStarred.length === starredCards.length && Object.keys(nextNotes).length === Object.keys(cardNotes).length) return;
+
+    const updates = [
+        ['masteredCards', nextMastered],
+        ['starredCards', nextStarred],
+        ['cardNotes', nextNotes]
+    ];
+    const prevRawMap = new Map();
+    updates.forEach(([k]) => prevRawMap.set(k, readRaw(k)));
+
+    const writtenKeys = [];
+    for (const [k, v] of updates) {
+        if (!save(k, v, true)) {
+            const restored = writtenKeys.map((wk) => restoreRaw(wk, prevRawMap.get(wk)));
+            showToast('Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).', 'error');
+            if (restored.some((ok) => !ok)) {
+                showToast('Không thể hoàn tác dữ liệu cũ. Hãy kiểm tra dung lượng lưu trữ trình duyệt!', 'warning');
+            }
+            return;
+        }
+        writtenKeys.push(k);
+    }
+
+    masteredCards = nextMastered;
+    starredCards = nextStarred;
+    cardNotes = nextNotes;
+    updateDashboardStats();
+    checkBadges();
+}
+
 // ========================================================
 // THÔNG BÁO TOAST MƯỢT MÀ (THAY THẾ ALERT MẶC ĐỊNH)
 // ========================================================
@@ -407,6 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
     step('setupTheme', setupTheme);
     step('checkStreak', checkStreak);
     step('mergeData', mergeData);
+    step('pruneOrphanCustomIds', pruneOrphanCustomIds);
     step('populateQuizDecks', populateQuizDecks);
     step('renderDashboardDecks', renderDashboardDecks);
     step('setupNavigation', setupNavigation);
@@ -1008,7 +1050,7 @@ function exportBackupData() {
         dlAnchor.setAttribute('download', `flashcards_backup_${getTodayString()}.json`);
         document.body.appendChild(dlAnchor);
         dlAnchor.click();
-        showToast("Đã xuất file sao lưu JSON thành công!", "success");
+        showToast("Đã tạo bản sao lưu. Hãy kiểm tra thư mục tải xuống của trình duyệt!", "success");
     } catch (err) {
         console.error('[export] Lỗi xuất file sao lưu:', err);
         showToast("Không thể xuất file sao lưu. Vui lòng thử lại!", "error");
@@ -1018,7 +1060,7 @@ function exportBackupData() {
             const revokeUrl = url;
             setTimeout(() => {
                 try { URL.revokeObjectURL(revokeUrl); } catch (err) { console.warn('[export] Lỗi giải phóng URL:', err); }
-            }, 1000);
+            }, 3000);
         }
     }
 }
@@ -1087,7 +1129,7 @@ function importBackupData(file) {
                 console.warn('[import] Bỏ qua trường "currentStreak" sai kiểu dữ liệu.');
             }
         }
-        checkField('lastStudyDate', (v) => typeof v === 'string');
+        checkField('lastStudyDate', isValidDateString);
 
         if (toSave.length === 0) {
             showToast("File sao lưu không có dữ liệu hợp lệ để khôi phục!", "warning");
@@ -1207,6 +1249,7 @@ function deleteCustomDeck(deckId) {
     renderDashboardDecks();
     updateDashboardStats();
     checkBadges();
+    pruneOrphanCustomIds();
     showToast(`Đã xóa bài học "${targetDeck.ten}"`, "info");
 }
 
@@ -1288,6 +1331,7 @@ function saveCustomDeck() {
     populateQuizDecks();
     renderDashboardDecks();
     updateDashboardStats();
+    pruneOrphanCustomIds();
 
     if (wasEditing) {
         if (currentDeck && currentDeck.id === savedDeck.id) {
@@ -2472,6 +2516,6 @@ function updateDashboardStats() {
     let total = 0; 
     allDecks.forEach(d => { if (d && d.items) total += d.items.length; });
     if (total > 0 && DOM.statProgress) {
-        DOM.statProgress.innerText = `${Math.round((masteredCards.length / total) * 100)}%`;
+        DOM.statProgress.innerText = `${Math.min(100, Math.round((masteredCards.length / total) * 100))}%`;
     }
 }
