@@ -107,11 +107,41 @@ function restoreRaw(key, prevRaw) {
     return save(key, prevRaw, true);
 }
 
-function pruneOrphanCustomIds() {
-    if (!Array.isArray(customDecks) || readRaw('customDecks') === null) return;
+function removeKey(key) {
+    try {
+        localStorage.removeItem(key);
+        return true;
+    } catch (err) {
+        console.error(`[storage] Lỗi xoá key "${key}":`, err);
+        return false;
+    }
+}
+
+function pruneOrphanCustomIds(notify = false) {
+    let raw;
+    try {
+        raw = localStorage.getItem('customDecks');
+    } catch (err) {
+        console.warn('[prune] Không đọc được customDecks, bỏ qua:', err);
+        return;
+    }
+    if (raw === null) return;
+    let parsed;
+    try {
+        parsed = JSON.parse(raw);
+    } catch (err) {
+        console.warn('[prune] customDecks không phải JSON hợp lệ, bỏ qua:', err);
+        return;
+    }
+    if (!Array.isArray(parsed)) {
+        console.warn('[prune] customDecks không phải mảng, bỏ qua.');
+        return;
+    }
+
     const ids = new Set();
-    customDecks.forEach((deck) => {
-        (deck.items || []).forEach((it) => { if (it && it.id) ids.add(it.id); });
+    parsed.forEach((deck) => {
+        if (!deck || !Array.isArray(deck.items)) return;
+        deck.items.forEach((it) => { if (it && it.id) ids.add(it.id); });
     });
     const isOrphan = (id) => typeof id === 'string' && id.startsWith('custom_') && !ids.has(id);
     const nextMastered = masteredCards.filter((id) => !isOrphan(id));
@@ -132,9 +162,12 @@ function pruneOrphanCustomIds() {
     for (const [k, v] of updates) {
         if (!save(k, v, true)) {
             const restored = writtenKeys.map((wk) => restoreRaw(wk, prevRawMap.get(wk)));
-            showToast('Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).', 'error');
-            if (restored.some((ok) => !ok)) {
-                showToast('Không thể hoàn tác dữ liệu cũ. Hãy kiểm tra dung lượng lưu trữ trình duyệt!', 'warning');
+            console.error('[prune] Không lưu được dữ liệu sau khi dọn id mồ côi.');
+            if (notify) {
+                showToast('Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn).', 'error');
+                if (restored.some((ok) => !ok)) {
+                    showToast('Không thể hoàn tác dữ liệu cũ. Hãy kiểm tra dung lượng lưu trữ trình duyệt!', 'warning');
+                }
             }
             return;
         }
@@ -388,8 +421,11 @@ function checkStreak() {
         if (!isValidDateString(lastDate)) {
             console.warn('[streak] Ngày lastStudyDate không hợp lệ, đặt lại streak về 0:', lastDate);
             currentStreak = 0;
-            save('currentStreak', 0);
-            restoreRaw('lastStudyDate', null);
+            if (save('currentStreak', 0)) {
+                restoreRaw('lastStudyDate', null);
+            } else {
+                console.error('[streak] Không lưu được streak 0, giữ nguyên lastStudyDate.');
+            }
         } else {
             const last = new Date(lastDate);
             const cur = new Date(today);
@@ -1129,7 +1165,11 @@ function importBackupData(file) {
                 console.warn('[import] Bỏ qua trường "currentStreak" sai kiểu dữ liệu.');
             }
         }
-        checkField('lastStudyDate', isValidDateString);
+        if (data.lastStudyDate === null) {
+            toSave.push(['lastStudyDate', null, true]);
+        } else {
+            checkField('lastStudyDate', isValidDateString);
+        }
 
         if (toSave.length === 0) {
             showToast("File sao lưu không có dữ liệu hợp lệ để khôi phục!", "warning");
@@ -1143,8 +1183,9 @@ function importBackupData(file) {
 
         const writtenKeys = [];
         let allSaved = true;
-        for (const [key, val] of toSave) {
-            if (!save(key, val, true)) {
+        for (const [key, val, remove] of toSave) {
+            const ok = remove ? removeKey(key) : save(key, val, true);
+            if (!ok) {
                 allSaved = false;
                 break;
             }
@@ -1249,7 +1290,11 @@ function deleteCustomDeck(deckId) {
     renderDashboardDecks();
     updateDashboardStats();
     checkBadges();
-    pruneOrphanCustomIds();
+    try {
+        pruneOrphanCustomIds(true);
+    } catch (err) {
+        console.error('[prune] Lỗi khi dọn id mồ côi sau khi xoá deck:', err);
+    }
     showToast(`Đã xóa bài học "${targetDeck.ten}"`, "info");
 }
 
@@ -1331,7 +1376,11 @@ function saveCustomDeck() {
     populateQuizDecks();
     renderDashboardDecks();
     updateDashboardStats();
-    pruneOrphanCustomIds();
+    try {
+        pruneOrphanCustomIds(true);
+    } catch (err) {
+        console.error('[prune] Lỗi khi dọn id mồ côi sau khi lưu deck:', err);
+    }
 
     if (wasEditing) {
         if (currentDeck && currentDeck.id === savedDeck.id) {
@@ -2512,10 +2561,16 @@ function setupEventListeners() {
 }
 
 function updateDashboardStats() {
-    if (DOM.statMastered) DOM.statMastered.innerText = masteredCards.length;
-    let total = 0; 
-    allDecks.forEach(d => { if (d && d.items) total += d.items.length; });
+    const validIds = new Set();
+    let total = 0;
+    allDecks.forEach((d) => {
+        if (!d || !Array.isArray(d.items)) return;
+        total += d.items.length;
+        d.items.forEach((it) => { if (it && it.id) validIds.add(it.id); });
+    });
+    const masteredCount = masteredCards.filter((id) => validIds.has(id)).length;
+    if (DOM.statMastered) DOM.statMastered.innerText = masteredCount;
     if (total > 0 && DOM.statProgress) {
-        DOM.statProgress.innerText = `${Math.min(100, Math.round((masteredCards.length / total) * 100))}%`;
+        DOM.statProgress.innerText = `${Math.min(100, Math.round((masteredCount / total) * 100))}%`;
     }
 }
