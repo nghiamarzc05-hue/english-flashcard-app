@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcard-pro-v21';
+const CACHE_NAME = 'flashcard-pro-v22';
 const ASSETS = [
     './',
     './index.html',
@@ -33,7 +33,12 @@ self.addEventListener('install', (e) => {
                         console.warn('[sw] Không thể cache:', url, err);
                     })
                 )
-            );
+            ).then(() => Promise.all([cache.match('./index.html'), cache.match('./app.js')]))
+             .then(([indexMatch, appMatch]) => {
+                 if (!indexMatch || !appMatch) {
+                     throw new Error('[sw] Thiếu asset tối thiểu (index.html hoặc app.js), hủy install.');
+                 }
+             });
         }).then(() => self.skipWaiting())
     );
 });
