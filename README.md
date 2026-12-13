@@ -1,77 +1,51 @@
-# Flashcard English Master
+# 英語フラッシュカードアプリ「Flashcard English Master」
 
-## 概要
+> AIを活用しながら開発し、企画・設計判断と動作確認は自分で行っています。
 
-英語の語彙学習Webアプリです。自分の英語学習のために開発しました。間隔反復（SRS）による復習管理と3Dフリップカードで、効率よく単語を覚えられるようにしています。PWA対応でオフラインでも動作し、スマートフォンにインストールできます。
+英語の語彙学習Webアプリです。間隔反復（SRS）による復習管理と3Dフリップカードで、効率よく単語を覚えられます。PWA対応でオフラインでも動作し、スマートフォンにインストールできます。
 
-- **デモ: https://english-flashcard-app-six.vercel.app**
+- **デモ:** https://english-flashcard-app-three.vercel.app/
 - GitHub Pages: https://nghiamarzc05-hue.github.io/english-flashcard-app/
+- **ポートフォリオ:** https://nghiamarzc05-hue.github.io/portfolio/
 
-### 機能
+## 目的
 
-- 間隔反復（SRS）による復習スケジュール管理
+自分の英語学習のために開発しました。単語帳をめくるだけでは忘れてしまうため、「忘れる直前に復習する」SRSの仕組みと、発音・クイズ形式の練習を1つのアプリにまとめ、毎日続けられる学習道具にすることが目的です。
+
+## 担当範囲
+
+個人開発のため、企画・デザイン・実装・語彙データ作成まで全て一人で担当しています。
+
+- SRSによる復習スケジュール管理
 - 3Dフリップカード（品詞・IPA発音記号の表示、英米発音の切替読み上げ）
 - 練習モード: 穴埋め / 聞き取り入力 / 60秒スピードマッチ / 4択クイズ
 - 学習ストリークと進捗管理、ダークモード
 - 学習データのJSONバックアップ・復元
-- 全17グループ・85の語彙デッキ（約3,400語）を収録
+- 全17グループ・85の語彙デッキ（約3,400語）のデータ整備
 
-### 使用技術
+## 使用技術
 
 - HTML / CSS / Vanilla JavaScript（フレームワーク不使用、ビルド不要）
 - Web Speech API（音声読み上げ）
 - PWA（Service Worker / Manifest）によるオフライン対応とインストール
 - LocalStorage（学習データの保存）
 
----
+## 工夫した点
 
-## Giới thiệu (Tiếng Việt)
+- **オフライン前提の設計:** 語彙データを `data/` 配下のグループファイルに分け、Service Workerでキャッシュすることで、通信がなくても全機能が使えます。
+- **覚えやすさの工夫:** カードの表裏だけでなく、穴埋め・聞き取り・スピードマッチなど「思い出す」練習を複数用意し、受け身の暗記にならないようにしました。
+- **実機での検証:** デスクトップは中央寄せレイアウト、モバイルは実機で縦・横、ライト・ダーク両方を確認して調整しました。
 
-Web app học từ vựng tiếng Anh, chạy offline 100%, cài được lên điện thoại như app thật. Học bằng flashcard lật 3D, ôn tập theo phương pháp lặp lại ngắt quãng (SRS) để nhớ lâu.
+## 今後改善したい点
 
-### Tính năng
+- 語彙デッキをさらに増やし、テーマ別に学べるようにすること
+- 学習履歴のグラフ表示など、進捗の見える化を強めること
+- 自動テストを導入し、データ追加時の表示崩れを防ぐこと
 
-- Ôn tập theo SRS (lên lịch lặp lại dựa trên mức độ thuộc)
-- Thẻ lật 3D, hiển thị loại từ và phiên âm IPA, nghe phát âm Anh-Anh / Anh-Mỹ
-- Các chế độ luyện tập: điền từ, nghe và gõ lại, Speed Match 60 giây, trắc nghiệm 4 lựa chọn
-- Chuỗi ngày học (streak) và theo dõi tiến độ, chế độ tối
-- Sao lưu / khôi phục dữ liệu học bằng file JSON
-- 17 nhóm, 85 bộ từ vựng (khoảng 3.400 mục từ) có sẵn
-
-### Công nghệ
-
-| Công nghệ | Dùng cho |
-| --- | --- |
-| HTML5 / CSS3 | Giao diện |
-| Vanilla JavaScript | Logic của app (không framework, không build) |
-| Web Speech API | Đọc phát âm |
-| Service Worker + PWA Manifest | Chạy offline, cài thành app |
-| LocalStorage | Lưu dữ liệu học |
-
-### Cách chạy
+## 実行方法
 
 ```bash
 git clone https://github.com/nghiamarzc05-hue/english-flashcard-app.git
 ```
 
-Mở `index.html` trong trình duyệt, hoặc chạy bằng Live Server trên VS Code.
-
-Cài lên điện thoại: mở web bằng Chrome → **Add to Home Screen**.
-
-### Cấu trúc project
-
-```
-├── index.html      Giao diện chính
-├── styles.css      Toàn bộ CSS
-├── app.js          Logic chính của app
-├── data/
-│   ├── group_1.js  Các bộ từ vựng (group_1 → group_17)
-│   ├── ...
-│   └── group_17.js
-├── manifest.json   Cấu hình PWA
-└── sw.js           Service Worker (offline)
-```
-
-### Tác giả
-
-Tran Le Hieu Nghia — sinh viên khoa Web/App, 早稲田文理専門学校 (2028年卒）.
+`index.html` をブラウザで開くか、VS CodeのLive Serverで実行してください。スマートフォンではChromeで開き「ホーム画面に追加」でインストールできます。
