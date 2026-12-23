@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flashcard-pro-v24';
+const CACHE_NAME = 'flashcard-pro-v25';
 const ASSETS = [
     './',
     './index.html',
@@ -21,7 +21,8 @@ const ASSETS = [
     './data/group_14.js',
     './data/group_15.js',
     './data/group_16.js',
-    './data/group_17.js'
+    './data/group_17.js',
+    './data/group_18.js'
 ];
 
 self.addEventListener('install', (e) => {
