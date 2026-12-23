@@ -9,6 +9,8 @@
 
     let chapters = [];
     let currentFilter = 'all'; // 'all' | 'unstarted' | 'in_progress' | 'completed'
+    let currentGroup = 'all';
+    let currentQuery = '';
     let currentChapterId = null;
     let currentSubTab = 'theory'; // 'theory' | 'exercises'
     let currentAnswers = {}; // { [exIdx]: value }
@@ -87,7 +89,7 @@
 
     function normalizeSection(sec, idx) {
         if (typeof sec === 'string') {
-            return { title: `Phần ${idx + 1}`, formula: '', content: sec, notes: [], examples: [] };
+            return { title: `Phần ${idx + 1}`, formulas: [], content: sec, signals: [], notes: [], examples: [] };
         }
         if (!sec || typeof sec !== 'object') return null;
         const notes = Array.isArray(sec.notes)
@@ -97,13 +99,22 @@
                 : Array.isArray(sec.rules)
                     ? sec.rules
                     : [];
+        const formulas = Array.isArray(sec.formulas)
+            ? sec.formulas.map((f) => String(f ?? '').trim()).filter(Boolean)
+            : (sec.formula || sec.structure)
+                ? [String(sec.formula || sec.structure).trim()]
+                : [];
+        const signals = Array.isArray(sec.signals)
+            ? sec.signals.map((s) => String(s ?? '').trim()).filter(Boolean)
+            : [];
         const examples = Array.isArray(sec.examples)
             ? sec.examples.map(normalizeExample).filter(Boolean)
             : [];
         return {
-            title: String(sec.title || sec.heading || `Phần ${idx + 1}`),
-            formula: String(sec.formula || sec.structure || ''),
-            content: String(sec.content || sec.description || sec.body || ''),
+            title: String(sec.heading_vi || sec.title || sec.heading || `Phần ${idx + 1}`),
+            formulas,
+            content: String(sec.body_vi || sec.content || sec.description || sec.body || ''),
+            signals,
             notes: notes.map((n) => String(n ?? '')).filter(Boolean),
             examples
         };
@@ -119,7 +130,19 @@
         return {
             en,
             vi: String(ex.vi || ex.translation || ex.meaning_vi || '').trim(),
-            note: String(ex.note || ex.explanation || '').trim()
+            note: String(ex.note_vi || ex.note || ex.explanation || '').trim()
+        };
+    }
+
+    function normalizeMistake(m) {
+        if (!m || typeof m !== 'object') return null;
+        const wrong = String(m.wrong || '').trim();
+        const correct = String(m.correct || '').trim();
+        if (!wrong && !correct) return null;
+        return {
+            wrong,
+            correct,
+            note: String(m.note_vi || m.note || '').trim()
         };
     }
 
@@ -128,7 +151,7 @@
         const question = String(ex.question || ex.prompt || '').trim();
         if (!question) return null;
         const options = Array.isArray(ex.options) ? ex.options.map((o) => String(o ?? '')) : [];
-        const isFill = ex.type === 'fill' || options.length === 0;
+        const isFill = ex.type === 'fill' || ex.type === 'fill_blank' || options.length === 0;
         let accepted = [];
         let answerIndex = -1;
 
@@ -151,7 +174,7 @@
             options,
             answerIndex,
             accepted,
-            explanation: String(ex.explanation || ex.note || '').trim()
+            explanation: String(ex.explanation_vi || ex.explanation || ex.note || '').trim()
         };
     }
 
@@ -168,14 +191,24 @@
                 return;
             }
             const id = String(ch.id || `unit-${idx + 1}`).trim();
-            const title = String(ch.title || ch.ten || `Unit ${idx + 1}`).trim();
+            const unitNum = Number.isInteger(ch.unit) ? ch.unit : idx + 1;
+            const titleEn = String(ch.title_en || '').trim();
+            const titleVi = String(ch.title_vi || '').trim();
+            const title = String(ch.title || ch.ten || (titleEn && titleVi ? `${titleEn} — ${titleVi}` : (titleEn || titleVi)) || `Unit ${unitNum}`).trim();
             result.push({
                 id,
+                unit: unitNum,
                 title,
-                subtitle: String(ch.subtitle || ch.summary || ch.description || '').trim(),
-                level: String(ch.level || '').trim(),
+                titleEn,
+                titleVi,
+                group: String(ch.group_vi || ch.group_en || '').trim(),
+                groupEn: String(ch.group_en || '').trim(),
+                subtitle: String(ch.goal_vi || ch.subtitle || ch.summary || ch.description || '').trim(),
+                level: String(ch.level || ch.group_vi || '').trim(),
+                summary: String(ch.summary_vi || '').trim(),
                 sections: Array.isArray(ch.sections) ? ch.sections.map(normalizeSection).filter(Boolean) : [],
                 examples: Array.isArray(ch.examples) ? ch.examples.map(normalizeExample).filter(Boolean) : [],
+                commonMistakes: Array.isArray(ch.common_mistakes) ? ch.common_mistakes.map(normalizeMistake).filter(Boolean) : [],
                 exercises: Array.isArray(ch.exercises) ? ch.exercises.map(normalizeExercise).filter(Boolean) : []
             });
         });
@@ -203,9 +236,32 @@
         return 'unstarted';
     }
 
+    function populateGroupFilter() {
+        const sel = document.getElementById('grammarGroupFilter');
+        if (!sel) return;
+        const groups = [...new Set(chapters.map((c) => c.group).filter(Boolean))];
+        sel.innerHTML = '<option value="all">Tất cả nhóm (' + groups.length + ')</option>';
+        groups.forEach((g) => {
+            const opt = document.createElement('option');
+            opt.value = g;
+            opt.textContent = g;
+            sel.appendChild(opt);
+        });
+        sel.value = groups.includes(currentGroup) ? currentGroup : 'all';
+        if (sel.value !== currentGroup) currentGroup = 'all';
+    }
+
     function getFilteredChapters() {
-        if (currentFilter === 'all') return chapters;
-        return chapters.filter((ch) => getChapterStatus(ch) === currentFilter);
+        const q = currentQuery.trim().toLowerCase();
+        return chapters.filter((ch) => {
+            if (currentFilter !== 'all' && getChapterStatus(ch) !== currentFilter) return false;
+            if (currentGroup !== 'all' && ch.group !== currentGroup) return false;
+            if (q) {
+                const hay = `unit ${ch.unit} ${ch.title} ${ch.titleEn} ${ch.titleVi} ${ch.group} ${ch.groupEn} ${ch.subtitle}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
     }
 
     function updateStats() {
@@ -244,6 +300,22 @@
         setText('grammarCountUnstarted', unstarted);
         setText('grammarCountInProgress', inProgress);
         setText('grammarCountCompleted', completed);
+
+        const searchInput = document.getElementById('grammarSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                currentQuery = searchInput.value || '';
+                renderList();
+            });
+        }
+
+        const groupSelect = document.getElementById('grammarGroupFilter');
+        if (groupSelect) {
+            groupSelect.addEventListener('change', () => {
+                currentGroup = groupSelect.value || 'all';
+                renderList();
+            });
+        }
 
         document.querySelectorAll('[data-grammar-filter]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.grammarFilter === currentFilter);
@@ -298,7 +370,7 @@
             card.className = `grammar-unit-card status-${status}`;
             card.innerHTML = `
                 <div class="grammar-unit-top">
-                    <span class="grammar-unit-index">UNIT ${idx + 1}${ch.level ? ` • ${escapeText(ch.level)}` : ''}</span>
+                    <span class="grammar-unit-index">UNIT ${ch.unit}${ch.level ? ` • ${escapeText(ch.level)}` : ''}</span>
                     <span class="grammar-status-badge status-${status}">${statusLabel}</span>
                 </div>
                 <h3 class="grammar-unit-title">${escapeText(ch.title)}</h3>
@@ -400,12 +472,39 @@
             ? ch.sections.map((sec) => `
                 <article class="grammar-section-card">
                     <h4>${escapeText(sec.title)}</h4>
-                    ${sec.formula ? `<div class="grammar-formula-box">${escapeText(sec.formula)}</div>` : ''}
+                    ${sec.formulas.map((f) => `<div class="grammar-formula-box">${escapeText(f)}</div>`).join('')}
                     ${sec.content ? `<p class="grammar-section-content">${escapeText(sec.content)}</p>` : ''}
+                    ${sec.signals.length > 0 ? `<div class="grammar-signals-wrap"><span class="grammar-signals-label">Dấu hiệu:</span>${sec.signals.map((s) => `<span class="grammar-signal-chip">${escapeText(s)}</span>`).join('')}</div>` : ''}
                     ${sec.notes.length > 0 ? `<ul class="grammar-notes-list">${sec.notes.map((n) => `<li>${escapeText(n)}</li>`).join('')}</ul>` : ''}
                 </article>
             `).join('')
             : '<div class="grammar-empty-inline">Unit này chưa có phần lý thuyết (sections[]).</div>';
+
+        const mistakesHtml = ch.commonMistakes && ch.commonMistakes.length > 0
+            ? `
+                <div class="grammar-section-card">
+                    <h4><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning); margin-right:8px;"></i>Lỗi thường gặp</h4>
+                    <div class="grammar-mistakes-list">
+                        ${ch.commonMistakes.map((m) => `
+                            <div class="grammar-mistake-item">
+                                ${m.wrong ? `<div class="grammar-mistake-wrong"><i class="fa-solid fa-xmark"></i> ${escapeText(m.wrong)}</div>` : ''}
+                                ${m.correct ? `<div class="grammar-mistake-correct"><i class="fa-solid fa-check"></i> ${escapeText(m.correct)}</div>` : ''}
+                                ${m.note ? `<div class="grammar-example-note">${escapeText(m.note)}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `
+            : '';
+
+        const summaryHtml = ch.summary
+            ? `
+                <div class="grammar-section-card grammar-summary-card">
+                    <h4><i class="fa-solid fa-lightbulb" style="color:var(--warning); margin-right:8px;"></i>Tóm tắt &amp; mẹo nhớ</h4>
+                    <p class="grammar-section-content">${escapeText(ch.summary)}</p>
+                </div>
+            `
+            : '';
 
         const examplesHtml = ch.examples.length > 0
             ? `
@@ -428,7 +527,7 @@
             `
             : '';
 
-        container.innerHTML = sectionsHtml + examplesHtml + ctaHtml;
+        container.innerHTML = sectionsHtml + examplesHtml + mistakesHtml + summaryHtml + ctaHtml;
 
         container.querySelectorAll('[data-speak-idx]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -622,6 +721,22 @@
     }
 
     function bindEvents() {
+        const searchInput = document.getElementById('grammarSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                currentQuery = searchInput.value || '';
+                renderList();
+            });
+        }
+
+        const groupSelect = document.getElementById('grammarGroupFilter');
+        if (groupSelect) {
+            groupSelect.addEventListener('change', () => {
+                currentGroup = groupSelect.value || 'all';
+                renderList();
+            });
+        }
+
         document.querySelectorAll('[data-grammar-filter]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 currentFilter = btn.dataset.grammarFilter || 'all';
@@ -663,6 +778,7 @@
         try {
             loadProgress();
             loadDataFromGlobal();
+            populateGroupFilter();
             bindEvents();
             renderList();
         } catch (err) {

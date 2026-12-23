@@ -468,6 +468,16 @@
                         </div>
                     </div>
 
+                    <div class="grammar-search-row">
+                        <div class="search-box grammar-search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="grammarSearchInput" placeholder="Tìm unit ngữ pháp (ví dụ: unit 1, passive, article, thì...)">
+                        </div>
+                        <select id="grammarGroupFilter" class="custom-select grammar-group-select" aria-label="Lọc theo nhóm ngữ pháp">
+                            <option value="all">Tất cả nhóm</option>
+                        </select>
+                    </div>
+
                     <div class="dashboard-deck-filters grammar-filter-bar">
                         <button type="button" class="dash-filter-pill active" data-grammar-filter="all">Tất cả (<span id="grammarCountAll">0</span>)</button>
                         <button type="button" class="dash-filter-pill" data-grammar-filter="unstarted">Chưa học (<span id="grammarCountUnstarted">0</span>)</button>

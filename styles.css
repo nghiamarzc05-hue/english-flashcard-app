@@ -2861,7 +2861,87 @@ input:checked + .slider:before {
     border-radius: var(--radius-md);
 }
 
+.grammar-search-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.grammar-search-box {
+    flex: 1;
+    min-width: 220px;
+    margin-bottom: 0;
+}
+
+.grammar-group-select {
+    width: auto;
+    min-width: 200px;
+    max-width: 100%;
+    padding: 12px 14px;
+}
+
+.grammar-signals-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.grammar-signals-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 4px;
+}
+
+.grammar-signal-chip {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--bg-card-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.grammar-mistakes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.grammar-mistake-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.grammar-mistake-wrong {
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: line-through;
+}
+
+.grammar-mistake-correct {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-top: 4px;
+}
+
+.grammar-summary-card {
+    border-left: 4px solid var(--warning);
+}
+
 @media (max-width: 768px) {
+    .grammar-group-select {
+        width: 100%;
+    }
     .study-mode-tabs {
         width: 100%;
     }
