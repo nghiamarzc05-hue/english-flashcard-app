@@ -2965,3 +2965,191 @@ input:checked + .slider:before {
         white-space: nowrap;
     }
 }
+
+/* ========================================================
+   MODULE ĐỘNG TỪ BẤT QUY TẮC
+   ======================================================== */
+.ref-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.ref-toolbar .grammar-subtabs {
+    margin-bottom: 0;
+}
+
+.ref-meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ref-search-box {
+    margin-bottom: 16px;
+}
+
+.verbs-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+}
+
+.verbs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+}
+
+.verbs-table thead th {
+    text-align: left;
+    padding: 13px 14px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: var(--bg-card-subtle);
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.verbs-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.15s ease;
+}
+
+.verbs-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.verbs-table tbody tr:hover {
+    background: var(--bg-card-subtle);
+}
+
+.verbs-table td {
+    padding: 12px 14px;
+    vertical-align: top;
+}
+
+.verb-idx {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    width: 44px;
+}
+
+.verb-form-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.verb-form strong {
+    color: var(--text-main);
+    font-size: 0.96rem;
+}
+
+.verb-common-dot {
+    color: var(--warning);
+    font-size: 0.8rem;
+}
+
+.verb-ipa {
+    display: block;
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--primary);
+}
+
+.verb-speak-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+
+.verb-speak-btn:hover {
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+.verb-meaning {
+    color: var(--text-main);
+    font-weight: 500;
+    min-width: 170px;
+}
+
+@media (max-width: 768px) {
+    .verbs-table-wrap {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow-x: visible;
+    }
+    .verbs-table thead {
+        display: none;
+    }
+    .verbs-table,
+    .verbs-table tbody,
+    .verbs-table tr,
+    .verbs-table td {
+        display: block;
+        width: 100%;
+    }
+    .verbs-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .verbs-table tbody tr {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        box-shadow: var(--shadow-xs);
+    }
+    .verbs-table td {
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+    }
+    .verbs-table td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .verbs-table td::before {
+        content: attr(data-label);
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+    .verb-idx {
+        width: 100%;
+    }
+    .verb-form {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    .verb-form-top {
+        width: 100%;
+    }
+    .verb-meaning {
+        flex-direction: column;
+        gap: 2px;
+    }
+}

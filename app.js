@@ -1504,6 +1504,7 @@ function setupNavigation() {
                     'dashboard': 'Trang chủ', 
                     'study': currentDeck ? currentDeck.ten : 'Không gian học', 
                     'grammar': 'Ngữ pháp',
+                    'irregular': 'Động từ bất quy tắc',
                     'quiz': 'Trắc nghiệm phản xạ',
                     'starred': 'Từ vựng yêu thích',
                     'library': 'Kho thư viện', 
@@ -1517,6 +1518,7 @@ function setupNavigation() {
                     'dashboard': 'Học từ vựng thông minh mỗi ngày',
                     'study': 'Chạm thẻ để lật, phím mũi tên để chuyển thẻ',
                     'grammar': 'Học ngữ pháp theo từng chương và làm bài tập thực hành',
+                    'irregular': 'Tra cứu V1, V2, V3, nghĩa tiếng Việt và IPA',
                     'quiz': 'Chọn đáp án chính xác để nhận điểm thưởng',
                     'starred': 'Tập trung ôn tập những từ bạn đã đánh dấu',
                     'library': 'Tra cứu bài học và danh sách từ vựng',
@@ -1527,7 +1529,7 @@ function setupNavigation() {
 
             const modeTabs = document.getElementById('studyModeTabs');
             if (modeTabs) {
-                const showModeTabs = (v === 'dashboard' || v === 'grammar');
+                const showModeTabs = (v === 'dashboard' || v === 'grammar' || v === 'irregular');
                 modeTabs.style.display = showModeTabs ? 'inline-flex' : 'none';
                 modeTabs.querySelectorAll('[data-mode-switch]').forEach((tBtn) => {
                     const active = tBtn.dataset.modeSwitch === v;
@@ -1552,6 +1554,10 @@ function setupNavigation() {
 
             if (v === 'grammar' && window.GrammarModule && typeof window.GrammarModule.onEnterView === 'function') {
                 window.GrammarModule.onEnterView();
+            }
+
+            if (v === 'irregular' && window.IrregularVerbsModule && typeof window.IrregularVerbsModule.onEnterView === 'function') {
+                window.IrregularVerbsModule.onEnterView();
             }
 
             if (v === 'starred') {

@@ -26,6 +26,7 @@
                 <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
                 <button class="nav-item" data-view="study"><i class="fa-solid fa-book-open"></i><span>Thẻ học</span></button>
                 <button class="nav-item" data-view="grammar"><i class="fa-solid fa-spell-check"></i><span>Ngữ pháp</span></button>
+                <button class="nav-item" data-view="irregular"><i class="fa-solid fa-list-check"></i><span>Bất quy tắc</span></button>
                 <button class="nav-item" data-view="quiz"><i class="fa-solid fa-brain"></i><span>Trắc nghiệm</span></button>
                 <button class="nav-item" data-view="starred"><i class="fa-solid fa-star"></i><span>Từ yêu thích</span></button>
                 <button class="nav-item" data-view="library"><i class="fa-solid fa-magnifying-glass"></i><span>Tìm kiếm</span></button>
@@ -62,6 +63,9 @@
                 </button>
                 <button type="button" class="study-mode-tab" data-mode-switch="grammar" role="tab" aria-selected="false">
                     <i class="fa-solid fa-spell-check"></i> <span>Ngữ pháp</span>
+                </button>
+                <button type="button" class="study-mode-tab" data-mode-switch="irregular" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-list-check"></i> <span>Bất quy tắc</span>
                 </button>
             </div>
 
@@ -517,6 +521,49 @@
                     <div id="grammarExercisesPane" style="display: none;"></div>
                 </div>
             </section>
+
+            <!-- IRREGULAR VERBS VIEW (ĐỘNG TỪ BẤT QUY TẮC) -->
+            <section id="irregularView" class="view-section">
+                <div class="ref-toolbar">
+                    <div class="grammar-subtabs" role="tablist" aria-label="Bảng động từ bất quy tắc">
+                        <button type="button" class="grammar-subtab-btn active" data-verbs-tab="full" role="tab" aria-selected="true">
+                            Đầy đủ (<span id="verbsFullCount">0</span>)
+                        </button>
+                        <button type="button" class="grammar-subtab-btn" data-verbs-tab="common" role="tab" aria-selected="false">
+                            Hay dùng (<span id="verbsCommonCount">0</span>)
+                        </button>
+                    </div>
+                    <div class="ref-meta-badges">
+                        <span id="verbsIpaVariant" class="badge-count">IPA</span>
+                        <span id="verbsResultCount" class="badge-count">0 động từ</span>
+                    </div>
+                </div>
+
+                <div class="search-box ref-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="verbsSearchInput" placeholder="Tìm động từ theo V1, V2, V3 hoặc nghĩa tiếng Việt...">
+                </div>
+
+                <div id="verbsTableWrap" class="verbs-table-wrap">
+                    <table class="verbs-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>V1 (Nguyên mẫu)</th>
+                                <th>V2 (Quá khứ)</th>
+                                <th>V3 (Phân từ 2)</th>
+                                <th>Nghĩa tiếng Việt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="verbsTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="verbsEmptyState" class="grammar-empty-state" style="display: none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>Không tìm thấy động từ nào</h3>
+                    <p>Thử từ khóa khác theo V1, V2, V3 hoặc nghĩa tiếng Việt.</p>
+                </div>
+            </section>
         </main>
 
         <nav class="bottom-nav" id="bottomNav">
@@ -586,5 +633,7 @@ experience | kinh nghiệm | /ɪkˈspɪriəns/"></textarea>
     <script src="app.js"></script>
     <script src="data/grammar.js"></script>
     <script src="grammar.js"></script>
+    <script src="data/irregular-verbs.js"></script>
+    <script src="irregular-verbs.js"></script>
 </body>
 </html>
