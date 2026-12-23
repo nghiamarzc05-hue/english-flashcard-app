@@ -25,6 +25,7 @@
             <nav class="sidebar-nav">
                 <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
                 <button class="nav-item" data-view="study"><i class="fa-solid fa-book-open"></i><span>Thẻ học</span></button>
+                <button class="nav-item" data-view="grammar"><i class="fa-solid fa-spell-check"></i><span>Ngữ pháp</span></button>
                 <button class="nav-item" data-view="quiz"><i class="fa-solid fa-brain"></i><span>Trắc nghiệm</span></button>
                 <button class="nav-item" data-view="starred"><i class="fa-solid fa-star"></i><span>Từ yêu thích</span></button>
                 <button class="nav-item" data-view="library"><i class="fa-solid fa-magnifying-glass"></i><span>Tìm kiếm</span></button>
@@ -53,6 +54,16 @@
                     </button>
                 </div>
             </header>
+
+            <!-- CHỌN CHẾ ĐỘ HỌC: TỪ VỰNG / NGỮ PHÁP -->
+            <div class="study-mode-tabs" id="studyModeTabs" role="tablist" aria-label="Chọn khu vực học">
+                <button type="button" class="study-mode-tab active" data-mode-switch="dashboard" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-layer-group"></i> <span>Từ vựng</span>
+                </button>
+                <button type="button" class="study-mode-tab" data-mode-switch="grammar" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-spell-check"></i> <span>Ngữ pháp</span>
+                </button>
+            </div>
 
             <!-- 1. DASHBOARD VIEW -->
             <section id="dashboardView" class="view-section active">
@@ -423,11 +434,85 @@
                     </button>
                 </div>
             </section>
+
+            <!-- GRAMMAR VIEW (KHUNG MODULE NGỮ PHÁP RIÊNG) -->
+            <section id="grammarView" class="view-section">
+                <div id="grammarListScreen">
+                    <div class="stats-grid grammar-stats-grid">
+                        <div class="stat-card">
+                            <i class="fa-solid fa-book-bookmark" style="color: var(--primary); background: var(--primary-light);"></i>
+                            <div class="stat-info">
+                                <p>Unit hoàn thành</p>
+                                <h3 id="grammarStatCompleted">0 / 0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-check-double" style="color: var(--success); background: rgba(16, 185, 129, 0.1);"></i>
+                            <div class="stat-info">
+                                <p>Câu đúng cao nhất</p>
+                                <h3 id="grammarStatExercises">0 / 0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <div class="stat-info">
+                                <p>Tiến độ ngữ pháp</p>
+                                <h3 id="grammarStatProgress">0%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grammar-overall-bar-wrap">
+                        <div class="study-progress-track">
+                            <div class="study-progress-fill" id="grammarOverallFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-deck-filters grammar-filter-bar">
+                        <button type="button" class="dash-filter-pill active" data-grammar-filter="all">Tất cả (<span id="grammarCountAll">0</span>)</button>
+                        <button type="button" class="dash-filter-pill" data-grammar-filter="unstarted">Chưa học (<span id="grammarCountUnstarted">0</span>)</button>
+                        <button type="button" class="dash-filter-pill" data-grammar-filter="in_progress">Đang học (<span id="grammarCountInProgress">0</span>)</button>
+                        <button type="button" class="dash-filter-pill" data-grammar-filter="completed">Hoàn thành (<span id="grammarCountCompleted">0</span>)</button>
+                    </div>
+
+                    <div id="grammarUnitList" class="grammar-unit-list"></div>
+                </div>
+
+                <div id="grammarDetailScreen" style="display: none;">
+                    <div class="grammar-detail-header">
+                        <button type="button" id="grammarBackBtn" class="action-pill-btn">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Danh sách Unit</span>
+                        </button>
+                        <button type="button" id="grammarToggleCompleteBtn" class="action-pill-btn grammar-complete-btn">
+                            <i class="fa-regular fa-circle-check"></i> <span>Đánh dấu hoàn thành</span>
+                        </button>
+                    </div>
+
+                    <div class="grammar-detail-hero">
+                        <span id="grammarDetailLevel" class="badge-count" style="display: none;"></span>
+                        <h2 id="grammarDetailTitle">Unit</h2>
+                        <p id="grammarDetailSubtitle"></p>
+                    </div>
+
+                    <div class="grammar-subtabs" role="tablist">
+                        <button type="button" class="grammar-subtab-btn active" data-grammar-tab="theory">
+                            <i class="fa-solid fa-book-open"></i> Lý thuyết &amp; Ví dụ
+                        </button>
+                        <button type="button" class="grammar-subtab-btn" data-grammar-tab="exercises">
+                            <i class="fa-solid fa-pen-to-square"></i> Bài tập (<span id="grammarExerciseTabCount">0</span>)
+                        </button>
+                    </div>
+
+                    <div id="grammarTheoryPane"></div>
+                    <div id="grammarExercisesPane" style="display: none;"></div>
+                </div>
+            </section>
         </main>
 
         <nav class="bottom-nav" id="bottomNav">
             <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
             <button class="nav-item" data-view="study"><i class="fa-solid fa-book-open"></i><span>Thẻ học</span></button>
+            <button class="nav-item" data-view="grammar"><i class="fa-solid fa-spell-check"></i><span>Ngữ pháp</span></button>
             <button class="nav-item" data-view="quiz"><i class="fa-solid fa-brain"></i><span>Quiz</span></button>
             <button class="nav-item" data-view="starred"><i class="fa-solid fa-star"></i><span>Yêu thích</span></button>
             <button class="nav-item" data-view="library"><i class="fa-solid fa-magnifying-glass"></i><span>Tìm</span></button>
@@ -489,5 +574,7 @@ experience | kinh nghiệm | /ɪkˈspɪriəns/"></textarea>
     <script src="data/group_17.js"></script>
     
     <script src="app.js"></script>
+    <script src="data/grammar.js"></script>
+    <script src="grammar.js"></script>
 </body>
 </html>

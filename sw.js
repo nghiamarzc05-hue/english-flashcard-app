@@ -1,10 +1,12 @@
-const CACHE_NAME = 'flashcard-pro-v24';
+const CACHE_NAME = 'flashcard-pro-v25';
 const ASSETS = [
     './',
     './index.html',
     './styles.css',
     './app.js',
+    './grammar.js',
     './manifest.json',
+    './data/grammar.js',
     './data/group_1.js',
     './data/group_2.js',
     './data/group_3.js',

@@ -1503,6 +1503,7 @@ function setupNavigation() {
                 const titles = { 
                     'dashboard': 'Trang chủ', 
                     'study': currentDeck ? currentDeck.ten : 'Không gian học', 
+                    'grammar': 'Ngữ pháp',
                     'quiz': 'Trắc nghiệm phản xạ',
                     'starred': 'Từ vựng yêu thích',
                     'library': 'Kho thư viện', 
@@ -1515,12 +1516,24 @@ function setupNavigation() {
                 const subtitles = {
                     'dashboard': 'Học từ vựng thông minh mỗi ngày',
                     'study': 'Chạm thẻ để lật, phím mũi tên để chuyển thẻ',
+                    'grammar': 'Học ngữ pháp theo từng chương và làm bài tập thực hành',
                     'quiz': 'Chọn đáp án chính xác để nhận điểm thưởng',
                     'starred': 'Tập trung ôn tập những từ bạn đã đánh dấu',
                     'library': 'Tra cứu bài học và danh sách từ vựng',
                     'settings': 'Cá nhân hóa trải nghiệm học tập'
                 };
                 DOM.viewSubtitle.innerText = subtitles[v] || '';
+            }
+
+            const modeTabs = document.getElementById('studyModeTabs');
+            if (modeTabs) {
+                const showModeTabs = (v === 'dashboard' || v === 'grammar');
+                modeTabs.style.display = showModeTabs ? 'inline-flex' : 'none';
+                modeTabs.querySelectorAll('[data-mode-switch]').forEach((tBtn) => {
+                    const active = tBtn.dataset.modeSwitch === v;
+                    tBtn.classList.toggle('active', active);
+                    tBtn.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
             }
 
             const isStudy = (v === 'study' && currentDeck);
@@ -1535,6 +1548,10 @@ function setupNavigation() {
 
             if (v === 'dashboard') {
                 renderDashboardDecks();
+            }
+
+            if (v === 'grammar' && window.GrammarModule && typeof window.GrammarModule.onEnterView === 'function') {
+                window.GrammarModule.onEnterView();
             }
 
             if (v === 'starred') {
