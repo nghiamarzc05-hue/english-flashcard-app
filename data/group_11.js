@@ -1,6 +1,6 @@
 ﻿var group_11_decks = [
   { id: "ecommerce_shopping", ten: "Mua sắm & TMĐT", items: [
-    {id:"ecommerce_shopping-001", term:"add to cart", pos:"v", ipa:"/æd tuː kɑːrt/", meaning_vi:"thêm vào giỏ hàng", example:"Don't forget to add to cart.", example_vi:"Đừng quên thêm vào giỏ hàng."},
+    {id:"ecommerce_shopping-001", term:"add to cart", pos:"v", ipa:"/æd tuː ˈkɑːrt/", meaning_vi:"thêm vào giỏ hàng", example:"Don't forget to add to cart.", example_vi:"Đừng quên thêm vào giỏ hàng."},
     {id:"ecommerce_shopping-002", term:"checkout", pos:"n/v", ipa:"/ˈtʃekaʊt/", meaning_vi:"thanh toán/quầy thanh toán", example:"Proceed to checkout now.", example_vi:"Hãy tiến hành thanh toán ngay bây giờ."},
     {id:"ecommerce_shopping-003", term:"courier", pos:"n", ipa:"/ˈkʊriər/", meaning_vi:"nhân viên giao hàng", example:"The courier is at the door.", example_vi:"Nhân viên giao hàng đang ở ngoài cửa."},
     {id:"ecommerce_shopping-004", term:"delivery", pos:"n", ipa:"/dɪˈlɪvəri/", meaning_vi:"sự giao hàng", example:"The store offers free delivery on orders over $50.", example_vi:"Cửa hàng miễn phí giao hàng cho các đơn hàng trên $50."},
@@ -24,7 +24,7 @@
     {id:"ecommerce_shopping-022", term:"e-wallet", pos:"n", ipa:"/ˈiː ˌwɑːlɪt/", meaning_vi:"ví điện tử", example:"Pay using your e-wallet.", example_vi:"Thanh toán bằng ví điện tử của bạn."},
     {id:"ecommerce_shopping-023", term:"m-commerce", pos:"n", ipa:"/ˈem ˌkɑːmɜːrs/", meaning_vi:"thương mại di động", example:"The rise of m-commerce makes shopping on your phone very convenient.", example_vi:"Sự phát triển của thương mại di động giúp việc mua sắm trên điện thoại rất tiện lợi."},
     {id:"ecommerce_shopping-024", term:"bestseller", pos:"n", ipa:"/ˌbestˈselər/", meaning_vi:"sản phẩm bán chạy", example:"This book is a bestseller.", example_vi:"Cuốn sách này là một sản phẩm bán chạy."},
-    {id:"ecommerce_shopping-025", term:"out of stock", pos:"adj", ipa:"/aʊt əv stɑːk/", meaning_vi:"hết hàng", example:"Sorry, it's out of stock.", example_vi:"Xin lỗi, sản phẩm đã hết hàng."},
+    {id:"ecommerce_shopping-025", term:"out of stock", pos:"adj", ipa:"/aʊt əv ˈstɑːk/", meaning_vi:"hết hàng", example:"Sorry, it's out of stock.", example_vi:"Xin lỗi, sản phẩm đã hết hàng."},
     {id:"ecommerce_shopping-026", term:"backorder", pos:"n/v", ipa:"/ˈbækˌɔːrdər/", meaning_vi:"đặt hàng chờ", example:"The laptop is on backorder.", example_vi:"Chiếc máy tính xách tay đang ở trạng thái đặt hàng chờ."},
     {id:"ecommerce_shopping-027", term:"bid", pos:"v/n", ipa:"/bɪd/", meaning_vi:"đấu thầu/giá thầu", example:"She made a high bid.", example_vi:"Cô ấy đã đưa ra mức giá thầu cao."},
     {id:"ecommerce_shopping-028", term:"clearance", pos:"n", ipa:"/ˈklɪrəns/", meaning_vi:"bán thanh lý", example:"The store is having a huge clearance sale this weekend.", example_vi:"Cửa hàng đang có đợt bán thanh lý lớn vào cuối tuần này."},

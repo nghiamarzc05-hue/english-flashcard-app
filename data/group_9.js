@@ -20,7 +20,7 @@
     {id:"it-018", term:"variable", pos:"n", ipa:"/ˈveriəbl/", meaning_vi:"biến số", example:"Assign a value to the variable.", example_vi:"Hãy gán một giá trị cho biến số."},
     {id:"it-019", term:"function", pos:"n", ipa:"/ˈfʌŋkʃn/", meaning_vi:"hàm", example:"This function calculates the total price.", example_vi:"Hàm này tính tổng giá tiền."},
     {id:"it-020", term:"compile", pos:"v", ipa:"/kəmˈpaɪl/", meaning_vi:"biên dịch", example:"Wait for the code to compile.", example_vi:"Hãy đợi mã biên dịch xong."},
-    {id:"it-021", term:"source code", pos:"n", ipa:"/sɔːrs koʊd/", meaning_vi:"mã nguồn", example:"The source code is available on GitHub.", example_vi:"Mã nguồn có sẵn trên GitHub."},
+    {id:"it-021", term:"source code", pos:"n", ipa:"/ˈsɔːrs koʊd/", meaning_vi:"mã nguồn", example:"The source code is available on GitHub.", example_vi:"Mã nguồn có sẵn trên GitHub."},
     {id:"it-022", term:"cloud computing", pos:"n", ipa:"/ˌklaʊd kəmˈpjuːtɪŋ/", meaning_vi:"điện toán đám mây", example:"Cloud computing is cost-effective.", example_vi:"Điện toán đám mây giúp tiết kiệm chi phí."},
     {id:"it-023", term:"bandwidth", pos:"n", ipa:"/ˈbændwɪdθ/", meaning_vi:"băng thông", example:"Low bandwidth causes lag.", example_vi:"Băng thông thấp gây ra hiện tượng giật lag."},
     {id:"it-024", term:"browser", pos:"n", ipa:"/ˈbraʊzər/", meaning_vi:"trình duyệt", example:"Which browser do you use?", example_vi:"Bạn dùng trình duyệt nào?"},
