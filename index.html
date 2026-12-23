@@ -27,6 +27,7 @@
                 <button class="nav-item" data-view="study"><i class="fa-solid fa-book-open"></i><span>Thẻ học</span></button>
                 <button class="nav-item" data-view="grammar"><i class="fa-solid fa-spell-check"></i><span>Ngữ pháp</span></button>
                 <button class="nav-item" data-view="irregular"><i class="fa-solid fa-list-check"></i><span>Bất quy tắc</span></button>
+                <button class="nav-item" data-view="idioms"><i class="fa-solid fa-comment-dots"></i><span>Idiom</span></button>
                 <button class="nav-item" data-view="quiz"><i class="fa-solid fa-brain"></i><span>Trắc nghiệm</span></button>
                 <button class="nav-item" data-view="starred"><i class="fa-solid fa-star"></i><span>Từ yêu thích</span></button>
                 <button class="nav-item" data-view="library"><i class="fa-solid fa-magnifying-glass"></i><span>Tìm kiếm</span></button>
@@ -66,6 +67,9 @@
                 </button>
                 <button type="button" class="study-mode-tab" data-mode-switch="irregular" role="tab" aria-selected="false">
                     <i class="fa-solid fa-list-check"></i> <span>Bất quy tắc</span>
+                </button>
+                <button type="button" class="study-mode-tab" data-mode-switch="idioms" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-comment-dots"></i> <span>Idiom</span>
                 </button>
             </div>
 
@@ -564,6 +568,42 @@
                     <p>Thử từ khóa khác theo V1, V2, V3 hoặc nghĩa tiếng Việt.</p>
                 </div>
             </section>
+
+            <!-- IDIOMS VIEW (1.000 IDIOM) -->
+            <section id="idiomsView" class="view-section">
+                <div class="ref-toolbar">
+                    <div class="ref-meta-badges">
+                        <span id="idiomsTotalBadge" class="badge-count">0 idiom</span>
+                        <span id="idiomsResultCount" class="badge-count">0 kết quả</span>
+                    </div>
+                </div>
+
+                <div class="grammar-search-row">
+                    <div class="search-box grammar-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="idiomsSearchInput" placeholder="Tìm idiom, nghĩa tiếng Việt, cách dùng hoặc ví dụ...">
+                    </div>
+                    <select id="idiomsTopicFilter" class="custom-select grammar-group-select" aria-label="Lọc idiom theo chủ đề">
+                        <option value="all">Tất cả chủ đề</option>
+                    </select>
+                    <select id="idiomsFreqFilter" class="custom-select grammar-group-select" aria-label="Lọc theo mức độ hay dùng">
+                        <option value="all">Mọi mức độ</option>
+                        <option value="3">Rất hay dùng (3)</option>
+                        <option value="2">Khá hay dùng (2)</option>
+                        <option value="1">Ít gặp hơn (1)</option>
+                    </select>
+                </div>
+
+                <div id="idiomsList" class="idioms-grid"></div>
+                <div id="idiomsLoadMoreWrap" class="idioms-load-more-wrap" style="display: none;">
+                    <button type="button" id="idiomsLoadMoreBtn" class="action-pill-btn">Xem thêm</button>
+                </div>
+                <div id="idiomsEmptyState" class="grammar-empty-state" style="display: none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>Không tìm thấy idiom nào</h3>
+                    <p>Thử từ khóa khác hoặc đặt lại bộ lọc chủ đề/mức độ.</p>
+                </div>
+            </section>
         </main>
 
         <nav class="bottom-nav" id="bottomNav">
@@ -635,5 +675,7 @@ experience | kinh nghiệm | /ɪkˈspɪriəns/"></textarea>
     <script src="grammar.js"></script>
     <script src="data/irregular-verbs.js"></script>
     <script src="irregular-verbs.js"></script>
+    <script src="data/idioms.js"></script>
+    <script src="idioms.js"></script>
 </body>
 </html>

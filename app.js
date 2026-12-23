@@ -1505,6 +1505,7 @@ function setupNavigation() {
                     'study': currentDeck ? currentDeck.ten : 'Không gian học', 
                     'grammar': 'Ngữ pháp',
                     'irregular': 'Động từ bất quy tắc',
+                    'idioms': 'Thành ngữ (Idiom)',
                     'quiz': 'Trắc nghiệm phản xạ',
                     'starred': 'Từ vựng yêu thích',
                     'library': 'Kho thư viện', 
@@ -1519,6 +1520,7 @@ function setupNavigation() {
                     'study': 'Chạm thẻ để lật, phím mũi tên để chuyển thẻ',
                     'grammar': 'Học ngữ pháp theo từng chương và làm bài tập thực hành',
                     'irregular': 'Tra cứu V1, V2, V3, nghĩa tiếng Việt và IPA',
+                    'idioms': 'Tra cứu và học 1.000 idiom theo 26 chủ đề',
                     'quiz': 'Chọn đáp án chính xác để nhận điểm thưởng',
                     'starred': 'Tập trung ôn tập những từ bạn đã đánh dấu',
                     'library': 'Tra cứu bài học và danh sách từ vựng',
@@ -1529,7 +1531,7 @@ function setupNavigation() {
 
             const modeTabs = document.getElementById('studyModeTabs');
             if (modeTabs) {
-                const showModeTabs = (v === 'dashboard' || v === 'grammar' || v === 'irregular');
+                const showModeTabs = (v === 'dashboard' || v === 'grammar' || v === 'irregular' || v === 'idioms');
                 modeTabs.style.display = showModeTabs ? 'inline-flex' : 'none';
                 modeTabs.querySelectorAll('[data-mode-switch]').forEach((tBtn) => {
                     const active = tBtn.dataset.modeSwitch === v;
@@ -1558,6 +1560,10 @@ function setupNavigation() {
 
             if (v === 'irregular' && window.IrregularVerbsModule && typeof window.IrregularVerbsModule.onEnterView === 'function') {
                 window.IrregularVerbsModule.onEnterView();
+            }
+
+            if (v === 'idioms' && window.IdiomsModule && typeof window.IdiomsModule.onEnterView === 'function') {
+                window.IdiomsModule.onEnterView();
             }
 
             if (v === 'starred') {
