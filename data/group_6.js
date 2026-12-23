@@ -1,7 +1,7 @@
 ﻿var group_6_decks = [
   { id: "small_talk", ten: "Small Talk", items: [
     {id:"small_talk-001", term:"Nice day today.", pos:"phrase", ipa:"/naɪs deɪ təˈdeɪ/", meaning_vi:"Hôm nay trời đẹp nhỉ.", example:"Nice day today, isn't it?"},
-    {id:"small_talk-002", term:"It’s so hot today.", pos:"phrase", ipa:"/ɪt’s soʊ hɑt təˈdeɪ/", meaning_vi:"Hôm nay nóng quá.", example:"It’s so hot today."},
+    {id:"small_talk-002", term:"It’s so hot today.", pos:"phrase", ipa:"/ɪts soʊ hɑt təˈdeɪ/", meaning_vi:"Hôm nay nóng quá.", example:"It’s so hot today."},
     {id:"small_talk-003", term:"It looks like rain.", pos:"phrase", ipa:"/ɪt lʊks laɪk reɪn/", meaning_vi:"Trời trông có vẻ sắp mưa.", example:"It looks like rain."},
     {id:"small_talk-004", term:"Did you have a good weekend?", pos:"phrase", ipa:"/dɪd ju hæv ə gʊd ˈwiˌkɛnd/", meaning_vi:"Cuối tuần của bạn vui chứ?", example:"Did you have a good weekend?"},
     {id:"small_talk-005", term:"Any plans for the weekend?", pos:"phrase", ipa:"/ˈɛni plænz fər ðə ˈwiˌkɛnd/", meaning_vi:"Có kế hoạch gì cho cuối tuần chưa?", example:"Any plans for the weekend?"},
