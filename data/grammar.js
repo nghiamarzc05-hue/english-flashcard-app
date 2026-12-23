@@ -20319,7 +20319,7 @@ window.GRAMMAR_DATA = {
       ],
       "goal_vi": "Dùng đúng although/though/even though với mệnh đề và in spite of/despite với danh từ hoặc V-ing.",
       "group_en": "Conjunctions and prepositions",
-      "group_vi": "Liên từ và giới từ (liên từ)",
+      "group_vi": "Liên từ và giới từ",
       "id": "grammar-113",
       "sections": [
         {
@@ -20495,7 +20495,7 @@ window.GRAMMAR_DATA = {
       ],
       "goal_vi": "Dùng in case để nói hành động phòng ngừa, phân biệt với if và dùng đúng thì hiện tại sau in case.",
       "group_en": "Conjunctions and prepositions",
-      "group_vi": "Liên từ và giới từ (liên từ)",
+      "group_vi": "Liên từ và giới từ",
       "id": "grammar-114",
       "sections": [
         {
@@ -20674,7 +20674,7 @@ window.GRAMMAR_DATA = {
       ],
       "goal_vi": "Dùng unless như if...not, và as long as/provided (that) để nêu điều kiện cần thiết.",
       "group_en": "Conjunctions and prepositions",
-      "group_vi": "Liên từ và giới từ (liên từ)",
+      "group_vi": "Liên từ và giới từ",
       "id": "grammar-115",
       "sections": [
         {
@@ -20850,7 +20850,7 @@ window.GRAMMAR_DATA = {
       ],
       "goal_vi": "Nhận diện và dùng as với nghĩa khi, vì, như là, giống như và trong cấu trúc so sánh as...as.",
       "group_en": "Conjunctions and prepositions",
-      "group_vi": "Liên từ và giới từ (liên từ)",
+      "group_vi": "Liên từ và giới từ",
       "id": "grammar-116",
       "sections": [
         {
