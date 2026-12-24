@@ -25,6 +25,9 @@
             <nav class="sidebar-nav">
                 <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
                 <button class="nav-item" data-view="study"><i class="fa-solid fa-book-open"></i><span>Thẻ học</span></button>
+                <button class="nav-item" data-view="grammar"><i class="fa-solid fa-spell-check"></i><span>Ngữ pháp</span></button>
+                <button class="nav-item" data-view="irregular"><i class="fa-solid fa-list-check"></i><span>Bất quy tắc</span></button>
+                <button class="nav-item" data-view="idioms"><i class="fa-solid fa-comment-dots"></i><span>Idiom</span></button>
                 <button class="nav-item" data-view="quiz"><i class="fa-solid fa-brain"></i><span>Trắc nghiệm</span></button>
                 <button class="nav-item" data-view="starred"><i class="fa-solid fa-star"></i><span>Từ yêu thích</span></button>
                 <button class="nav-item" data-view="library"><i class="fa-solid fa-magnifying-glass"></i><span>Tìm kiếm</span></button>
@@ -53,6 +56,22 @@
                     </button>
                 </div>
             </header>
+
+            <!-- CHỌN CHẾ ĐỘ HỌC: TỪ VỰNG / NGỮ PHÁP -->
+            <div class="study-mode-tabs" id="studyModeTabs" role="tablist" aria-label="Chọn khu vực học">
+                <button type="button" class="study-mode-tab active" data-mode-switch="dashboard" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-layer-group"></i> <span>Từ vựng</span>
+                </button>
+                <button type="button" class="study-mode-tab" data-mode-switch="grammar" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-spell-check"></i> <span>Ngữ pháp</span>
+                </button>
+                <button type="button" class="study-mode-tab" data-mode-switch="irregular" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-list-check"></i> <span>Bất quy tắc</span>
+                </button>
+                <button type="button" class="study-mode-tab" data-mode-switch="idioms" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-comment-dots"></i> <span>Idiom</span>
+                </button>
+            </div>
 
             <!-- 1. DASHBOARD VIEW -->
             <section id="dashboardView" class="view-section active">
@@ -423,11 +442,174 @@
                     </button>
                 </div>
             </section>
+
+            <!-- GRAMMAR VIEW (KHUNG MODULE NGỮ PHÁP RIÊNG) -->
+            <section id="grammarView" class="view-section">
+                <div id="grammarListScreen">
+                    <div class="stats-grid grammar-stats-grid">
+                        <div class="stat-card">
+                            <i class="fa-solid fa-book-bookmark" style="color: var(--primary); background: var(--primary-light);"></i>
+                            <div class="stat-info">
+                                <p>Unit hoàn thành</p>
+                                <h3 id="grammarStatCompleted">0 / 0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-check-double" style="color: var(--success); background: rgba(16, 185, 129, 0.1);"></i>
+                            <div class="stat-info">
+                                <p>Câu đúng cao nhất</p>
+                                <h3 id="grammarStatExercises">0 / 0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <div class="stat-info">
+                                <p>Tiến độ ngữ pháp</p>
+                                <h3 id="grammarStatProgress">0%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grammar-overall-bar-wrap">
+                        <div class="study-progress-track">
+                            <div class="study-progress-fill" id="grammarOverallFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="grammar-search-row">
+                        <div class="search-box grammar-search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="grammarSearchInput" placeholder="Tìm unit ngữ pháp (ví dụ: unit 1, passive, article, thì...)">
+                        </div>
+                        <select id="grammarGroupFilter" class="custom-select grammar-group-select" aria-label="Lọc theo nhóm ngữ pháp">
+                            <option value="all">Tất cả nhóm</option>
+                        </select>
+                    </div>
+
+                    <div class="dashboard-deck-filters grammar-filter-bar">
+                        <button type="button" class="dash-filter-pill active" data-grammar-filter="all">Tất cả (<span id="grammarCountAll">0</span>)</button>
+                        <button type="button" class="dash-filter-pill" data-grammar-filter="unstarted">Chưa học (<span id="grammarCountUnstarted">0</span>)</button>
+                        <button type="button" class="dash-filter-pill" data-grammar-filter="in_progress">Đang học (<span id="grammarCountInProgress">0</span>)</button>
+                        <button type="button" class="dash-filter-pill" data-grammar-filter="completed">Hoàn thành (<span id="grammarCountCompleted">0</span>)</button>
+                    </div>
+
+                    <div id="grammarUnitList" class="grammar-unit-list"></div>
+                </div>
+
+                <div id="grammarDetailScreen" style="display: none;">
+                    <div class="grammar-detail-header">
+                        <button type="button" id="grammarBackBtn" class="action-pill-btn">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Danh sách Unit</span>
+                        </button>
+                        <button type="button" id="grammarToggleCompleteBtn" class="action-pill-btn grammar-complete-btn">
+                            <i class="fa-regular fa-circle-check"></i> <span>Đánh dấu hoàn thành</span>
+                        </button>
+                    </div>
+
+                    <div class="grammar-detail-hero">
+                        <span id="grammarDetailLevel" class="badge-count" style="display: none;"></span>
+                        <h2 id="grammarDetailTitle">Unit</h2>
+                        <p id="grammarDetailSubtitle"></p>
+                    </div>
+
+                    <div class="grammar-subtabs" role="tablist">
+                        <button type="button" class="grammar-subtab-btn active" data-grammar-tab="theory">
+                            <i class="fa-solid fa-book-open"></i> Lý thuyết &amp; Ví dụ
+                        </button>
+                        <button type="button" class="grammar-subtab-btn" data-grammar-tab="exercises">
+                            <i class="fa-solid fa-pen-to-square"></i> Bài tập (<span id="grammarExerciseTabCount">0</span>)
+                        </button>
+                    </div>
+
+                    <div id="grammarTheoryPane"></div>
+                    <div id="grammarExercisesPane" style="display: none;"></div>
+                </div>
+            </section>
+
+            <!-- IRREGULAR VERBS VIEW (ĐỘNG TỪ BẤT QUY TẮC) -->
+            <section id="irregularView" class="view-section">
+                <div class="ref-toolbar">
+                    <div class="grammar-subtabs" role="tablist" aria-label="Bảng động từ bất quy tắc">
+                        <button type="button" class="grammar-subtab-btn active" data-verbs-tab="full" role="tab" aria-selected="true">
+                            Đầy đủ (<span id="verbsFullCount">0</span>)
+                        </button>
+                        <button type="button" class="grammar-subtab-btn" data-verbs-tab="common" role="tab" aria-selected="false">
+                            Hay dùng (<span id="verbsCommonCount">0</span>)
+                        </button>
+                    </div>
+                    <div class="ref-meta-badges">
+                        <span id="verbsIpaVariant" class="badge-count">IPA</span>
+                        <span id="verbsResultCount" class="badge-count">0 động từ</span>
+                    </div>
+                </div>
+
+                <div class="search-box ref-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="verbsSearchInput" placeholder="Tìm động từ theo V1, V2, V3 hoặc nghĩa tiếng Việt...">
+                </div>
+
+                <div id="verbsTableWrap" class="verbs-table-wrap">
+                    <table class="verbs-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>V1 (Nguyên mẫu)</th>
+                                <th>V2 (Quá khứ)</th>
+                                <th>V3 (Phân từ 2)</th>
+                                <th>Nghĩa tiếng Việt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="verbsTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="verbsEmptyState" class="grammar-empty-state" style="display: none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>Không tìm thấy động từ nào</h3>
+                    <p>Thử từ khóa khác theo V1, V2, V3 hoặc nghĩa tiếng Việt.</p>
+                </div>
+            </section>
+
+            <!-- IDIOMS VIEW (1.000 IDIOM) -->
+            <section id="idiomsView" class="view-section">
+                <div class="ref-toolbar">
+                    <div class="ref-meta-badges">
+                        <span id="idiomsTotalBadge" class="badge-count">0 idiom</span>
+                        <span id="idiomsResultCount" class="badge-count">0 kết quả</span>
+                    </div>
+                </div>
+
+                <div class="grammar-search-row">
+                    <div class="search-box grammar-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="idiomsSearchInput" placeholder="Tìm idiom, nghĩa tiếng Việt, cách dùng hoặc ví dụ...">
+                    </div>
+                    <select id="idiomsTopicFilter" class="custom-select grammar-group-select" aria-label="Lọc idiom theo chủ đề">
+                        <option value="all">Tất cả chủ đề</option>
+                    </select>
+                    <select id="idiomsFreqFilter" class="custom-select grammar-group-select" aria-label="Lọc theo mức độ hay dùng">
+                        <option value="all">Mọi mức độ</option>
+                        <option value="3">Rất hay dùng (3)</option>
+                        <option value="2">Khá hay dùng (2)</option>
+                        <option value="1">Ít gặp hơn (1)</option>
+                    </select>
+                </div>
+
+                <div id="idiomsList" class="idioms-grid"></div>
+                <div id="idiomsLoadMoreWrap" class="idioms-load-more-wrap" style="display: none;">
+                    <button type="button" id="idiomsLoadMoreBtn" class="action-pill-btn">Xem thêm</button>
+                </div>
+                <div id="idiomsEmptyState" class="grammar-empty-state" style="display: none;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>Không tìm thấy idiom nào</h3>
+                    <p>Thử từ khóa khác hoặc đặt lại bộ lọc chủ đề/mức độ.</p>
+                </div>
+            </section>
         </main>
 
         <nav class="bottom-nav" id="bottomNav">
             <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
             <button class="nav-item" data-view="study"><i class="fa-solid fa-book-open"></i><span>Thẻ học</span></button>
+            <button class="nav-item" data-view="grammar"><i class="fa-solid fa-spell-check"></i><span>Ngữ pháp</span></button>
             <button class="nav-item" data-view="quiz"><i class="fa-solid fa-brain"></i><span>Quiz</span></button>
             <button class="nav-item" data-view="starred"><i class="fa-solid fa-star"></i><span>Yêu thích</span></button>
             <button class="nav-item" data-view="library"><i class="fa-solid fa-magnifying-glass"></i><span>Tìm</span></button>
@@ -489,5 +671,11 @@ experience | kinh nghiệm | /ɪkˈspɪriəns/"></textarea>
     <script src="data/group_17.js"></script>
     
     <script src="app.js"></script>
+    <script src="data/grammar.js"></script>
+    <script src="grammar.js"></script>
+    <script src="data/irregular-verbs.js"></script>
+    <script src="irregular-verbs.js"></script>
+    <script src="data/idioms.js"></script>
+    <script src="idioms.js"></script>
 </body>
 </html>

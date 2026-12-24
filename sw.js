@@ -1,10 +1,16 @@
-const CACHE_NAME = 'flashcard-pro-v23';
+const CACHE_NAME = 'flashcard-pro-v29';
 const ASSETS = [
     './',
     './index.html',
     './styles.css',
     './app.js',
+    './grammar.js',
+    './irregular-verbs.js',
+    './idioms.js',
     './manifest.json',
+    './data/grammar.js',
+    './data/irregular-verbs.js',
+    './data/idioms.js',
     './data/group_1.js',
     './data/group_2.js',
     './data/group_3.js',
@@ -46,10 +52,10 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
     e.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return Promise.all(ASSETS.map((url) => cache.match(url)))
-                .then((matches) => {
-                    if (!matches.every(Boolean)) {
-                        console.warn('[sw] Cache mới chưa đủ asset, giữ cache cũ để phục vụ offline.');
+            return Promise.all([cache.match('./index.html'), cache.match('./app.js')])
+                .then(([indexMatch, appMatch]) => {
+                    if (!indexMatch || !appMatch) {
+                        console.warn('[sw] Cache mới thiếu asset tối thiểu, giữ cache cũ để phục vụ offline.');
                         return;
                     }
                     return caches.keys().then((keys) => {
@@ -68,14 +74,17 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
     e.respondWith(
-        caches.match(e.request).then((cachedResponse) => {
-            if (cachedResponse) return cachedResponse;
-            return fetch(e.request).catch((err) => {
-                if (e.request.mode === 'navigate') {
-                    return caches.match('./index.html');
-                }
-                return Promise.reject(err);
-            });
-        })
+        caches.open(CACHE_NAME)
+            .then((cache) => cache.match(e.request))
+            .then((cachedResponse) => cachedResponse || caches.match(e.request))
+            .then((cachedResponse) => {
+                if (cachedResponse) return cachedResponse;
+                return fetch(e.request).catch((err) => {
+                    if (e.request.mode === 'navigate') {
+                        return caches.match('./index.html');
+                    }
+                    return Promise.reject(err);
+                });
+            })
     );
 });

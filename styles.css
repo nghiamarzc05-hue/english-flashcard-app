@@ -2363,3 +2363,945 @@ input:checked + .slider:before {
     from { opacity: 1; transform: translateX(0) scale(1); }
     to { opacity: 0; transform: translateX(35px) scale(0.96); }
 }
+
+/* ========================================================
+   MODULE NGỮ PHÁP (TÁCH BIỆT VỚI TỪ VỰNG)
+   ======================================================== */
+.study-mode-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-xs);
+}
+
+.study-mode-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.study-mode-tab:hover {
+    color: var(--primary);
+    background: var(--bg-card-subtle);
+}
+
+.study-mode-tab.active {
+    background: var(--primary-gradient);
+    color: #fff;
+    box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.grammar-stats-grid {
+    margin-bottom: 16px;
+}
+
+.grammar-overall-bar-wrap {
+    margin-bottom: 22px;
+}
+
+.grammar-filter-bar {
+    margin-bottom: 20px;
+}
+
+.grammar-unit-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+}
+
+.grammar-unit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    width: 100%;
+    padding: 20px 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-main);
+    font-family: inherit;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.grammar-unit-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+.grammar-unit-card.status-completed {
+    border-left: 4px solid var(--success);
+}
+
+.grammar-unit-card.status-in_progress {
+    border-left: 4px solid var(--warning);
+}
+
+.grammar-unit-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.grammar-unit-index {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.grammar-status-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--bg-card-subtle);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.grammar-status-badge.status-completed {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.grammar-status-badge.status-in_progress {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.grammar-unit-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--text-main);
+}
+
+.grammar-unit-sub {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.grammar-unit-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.grammar-unit-score {
+    color: var(--success);
+}
+
+.grammar-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.grammar-complete-btn.completed {
+    background: var(--success-light);
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.grammar-detail-hero {
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+}
+
+.grammar-detail-hero h2 {
+    margin-top: 8px;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.grammar-detail-hero p {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+}
+
+.grammar-subtabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+}
+
+.grammar-subtab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 18px;
+    border-radius: var(--radius-full);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.grammar-subtab-btn.active {
+    background: var(--primary-gradient);
+    color: #fff;
+    box-shadow: 0 3px 10px var(--primary-glow);
+}
+
+.grammar-section-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-xs);
+}
+
+.grammar-section-card h4 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 10px;
+}
+
+.grammar-formula-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid var(--border-glow);
+    overflow-x: auto;
+}
+
+.grammar-section-content {
+    color: var(--text-main);
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.grammar-notes-list {
+    margin: 12px 0 0 20px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.grammar-notes-list li + li {
+    margin-top: 6px;
+}
+
+.grammar-examples-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.grammar-example-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.grammar-example-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.grammar-example-en {
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 0.96rem;
+}
+
+.grammar-example-vi {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+
+.grammar-example-note {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: var(--primary);
+}
+
+.grammar-score-banner {
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    margin-bottom: 18px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+.grammar-score-banner.passed {
+    background: var(--success-light);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.grammar-score-banner.retry {
+    background: var(--warning-light);
+    border-color: var(--warning);
+    color: #92400e;
+}
+
+[data-theme="dark"] .grammar-score-banner.retry {
+    color: #fcd34d;
+}
+
+.grammar-exercise-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+}
+
+.grammar-exercise-card.is-correct {
+    border-color: var(--success);
+}
+
+.grammar-exercise-card.is-wrong {
+    border-color: var(--danger);
+}
+
+.grammar-ex-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.grammar-ex-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+}
+
+.grammar-ex-result {
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.grammar-exercise-card.is-correct .grammar-ex-result {
+    color: var(--success);
+}
+
+.grammar-exercise-card.is-wrong .grammar-ex-result {
+    color: var(--danger);
+}
+
+.grammar-ex-question {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+.grammar-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.grammar-opt-btn {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.grammar-opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.grammar-opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.grammar-opt-btn.correct {
+    border-color: var(--success);
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.grammar-opt-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.grammar-fill-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.grammar-fill-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.grammar-correct-hint {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--success);
+}
+
+.grammar-explanation {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-subtle);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.grammar-bottom-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.grammar-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 44px 20px;
+    background: var(--bg-card);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+}
+
+.grammar-empty-state i {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    opacity: 0.55;
+    display: block;
+}
+
+.grammar-empty-inline {
+    padding: 18px;
+    text-align: center;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.grammar-search-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.grammar-search-box {
+    flex: 1;
+    min-width: 220px;
+    margin-bottom: 0;
+}
+
+.grammar-group-select {
+    width: auto;
+    min-width: 200px;
+    max-width: 100%;
+    padding: 12px 14px;
+}
+
+.grammar-signals-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.grammar-signals-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 4px;
+}
+
+.grammar-signal-chip {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--bg-card-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.grammar-mistakes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.grammar-mistake-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.grammar-mistake-wrong {
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: line-through;
+}
+
+.grammar-mistake-correct {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-top: 4px;
+}
+
+.grammar-summary-card {
+    border-left: 4px solid var(--warning);
+}
+
+@media (max-width: 768px) {
+    .grammar-group-select {
+        width: 100%;
+    }
+    .study-mode-tabs {
+        width: 100%;
+    }
+    .study-mode-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 12px;
+    }
+    .grammar-unit-list,
+    .grammar-options-grid {
+        grid-template-columns: 1fr;
+    }
+    .grammar-bottom-cta button {
+        width: 100%;
+        justify-content: center;
+    }
+    .bottom-nav .nav-item {
+        font-size: 0.66rem;
+    }
+    .bottom-nav .nav-item span {
+        white-space: nowrap;
+    }
+}
+
+/* ========================================================
+   MODULE ĐỘNG TỪ BẤT QUY TẮC
+   ======================================================== */
+.ref-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.ref-toolbar .grammar-subtabs {
+    margin-bottom: 0;
+}
+
+.ref-meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ref-search-box {
+    margin-bottom: 16px;
+}
+
+.verbs-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+}
+
+.verbs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+}
+
+.verbs-table thead th {
+    text-align: left;
+    padding: 13px 14px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: var(--bg-card-subtle);
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.verbs-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.15s ease;
+}
+
+.verbs-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.verbs-table tbody tr:hover {
+    background: var(--bg-card-subtle);
+}
+
+.verbs-table td {
+    padding: 12px 14px;
+    vertical-align: top;
+}
+
+.verb-idx {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    width: 44px;
+}
+
+.verb-form-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.verb-form strong {
+    color: var(--text-main);
+    font-size: 0.96rem;
+}
+
+.verb-common-dot {
+    color: var(--warning);
+    font-size: 0.8rem;
+}
+
+.verb-ipa {
+    display: block;
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--primary);
+}
+
+.verb-speak-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+
+.verb-speak-btn:hover {
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+.verb-meaning {
+    color: var(--text-main);
+    font-weight: 500;
+    min-width: 170px;
+}
+
+@media (max-width: 768px) {
+    .verbs-table-wrap {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow-x: visible;
+    }
+    .verbs-table thead {
+        display: none;
+    }
+    .verbs-table,
+    .verbs-table tbody,
+    .verbs-table tr,
+    .verbs-table td {
+        display: block;
+        width: 100%;
+    }
+    .verbs-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .verbs-table tbody tr {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        box-shadow: var(--shadow-xs);
+    }
+    .verbs-table td {
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+    }
+    .verbs-table td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .verbs-table td::before {
+        content: attr(data-label);
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+    .verb-idx {
+        width: 100%;
+    }
+    .verb-form {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    .verb-form-top {
+        width: 100%;
+    }
+    .verb-meaning {
+        flex-direction: column;
+        gap: 2px;
+    }
+}
+
+/* ========================================================
+   MODULE 1.000 IDIOM
+   ======================================================== */
+.idioms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.idiom-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    transition: var(--transition);
+    min-width: 0;
+}
+
+.idiom-card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.idiom-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.idiom-topic-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+}
+
+.idiom-freq-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+}
+
+.idiom-freq-badge.freq-3 {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.idiom-freq-badge.freq-2 {
+    background: var(--warning-light);
+    color: #92400e;
+}
+
+[data-theme="dark"] .idiom-freq-badge.freq-2 {
+    color: #fcd34d;
+}
+
+.idiom-freq-badge.freq-1 {
+    background: var(--bg-card-subtle);
+    color: var(--text-muted);
+}
+
+.idiom-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.idiom-phrase {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.idiom-meaning {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.45;
+}
+
+.idiom-usage {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.idiom-usage i {
+    color: var(--primary);
+    margin-right: 4px;
+}
+
+.idiom-example-box {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.idiom-example-en-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.idiom-example-en {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.45;
+}
+
+.idiom-example-vi {
+    margin-top: 5px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.idioms-load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    .idioms-grid {
+        grid-template-columns: 1fr;
+    }
+    .study-mode-tabs {
+        flex-wrap: wrap;
+        border-radius: var(--radius-md);
+    }
+    .study-mode-tab {
+        flex: 1 1 calc(50% - 6px);
+    }
+}
