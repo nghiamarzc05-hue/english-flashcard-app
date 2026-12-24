@@ -3163,6 +3163,40 @@ input:checked + .slider:before {
     gap: 16px;
 }
 
+.idiom-group-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 8px 14px;
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-sm);
+}
+
+.idiom-group-header:first-child {
+    margin-top: 0;
+}
+
+.idiom-group-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.idiom-group-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 2px 10px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+}
+
 .idiom-card {
     display: flex;
     flex-direction: column;

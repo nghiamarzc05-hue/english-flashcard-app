@@ -53,9 +53,21 @@
         topicSel.value = topics.includes(currentTopic) ? currentTopic : 'all';
     }
 
+    function idiomSortKey(str) {
+        return String(str || '').replace(/^[^a-zA-Z0-9]+/, '').trim().toLowerCase();
+    }
+
+    function compareIdioms(a, b) {
+        const ka = idiomSortKey(a.idiom);
+        const kb = idiomSortKey(b.idiom);
+        const cmp = ka.localeCompare(kb, 'en', { sensitivity: 'base' });
+        if (cmp !== 0) return cmp;
+        return String(a.idiom || '').localeCompare(String(b.idiom || ''), 'en', { sensitivity: 'base' });
+    }
+
     function getFiltered() {
         const q = query.trim().toLowerCase();
-        return allIdioms.filter((it) => {
+        const filtered = allIdioms.filter((it) => {
             if (currentTopic !== 'all' && it.topic_vi !== currentTopic) return false;
             if (currentFreq !== 'all' && String(it.frequency_level) !== currentFreq) return false;
             if (q) {
@@ -64,6 +76,24 @@
             }
             return true;
         });
+
+        const grouped = new Map();
+        filtered.forEach((it) => {
+            const topic = String(it.topic_vi || '').trim() || 'Khác';
+            if (!grouped.has(topic)) grouped.set(topic, []);
+            grouped.get(topic).push(it);
+        });
+
+        const orderedTopics = [...grouped.keys()].sort((a, b) => a.localeCompare(b, 'vi'));
+        const ordered = [];
+        const groupCounts = new Map();
+        orderedTopics.forEach((topic) => {
+            const items = grouped.get(topic).sort(compareIdioms);
+            groupCounts.set(topic, items.length);
+            items.forEach((it) => ordered.push(it));
+        });
+
+        return { ordered, groupCounts };
     }
 
     function render() {
@@ -77,7 +107,7 @@
         const topicCount = new Set(allIdioms.map((x) => x.topic_vi).filter(Boolean)).size;
         if (totalBadge) totalBadge.innerText = `${allIdioms.length} idiom • ${topicCount} chủ đề`;
 
-        const filtered = getFiltered();
+        const { ordered: filtered, groupCounts } = getFiltered();
         if (countEl) countEl.innerText = `${filtered.length} kết quả`;
 
         if (!listEl) return;
@@ -91,10 +121,23 @@
         if (emptyEl) emptyEl.style.display = 'none';
         const slice = filtered.slice(0, visibleLimit);
 
+        let lastTopic = null;
         listEl.innerHTML = slice.map((it, idx) => {
+            const topic = String(it.topic_vi || '').trim() || 'Khác';
+            let headerHtml = '';
+            if (topic !== lastTopic) {
+                lastTopic = topic;
+                const totalInTopic = groupCounts.get(topic) || 0;
+                headerHtml = `
+                    <div class="idiom-group-header">
+                        <span class="idiom-group-title">${escapeText(topic)}</span>
+                        <span class="idiom-group-count">${totalInTopic} idiom</span>
+                    </div>
+                `;
+            }
             const lvl = Number(it.frequency_level) || 2;
             const freqLabel = it.frequency_label_vi || (lvl === 3 ? 'Rất hay dùng' : lvl === 1 ? 'Ít gặp hơn' : 'Khá hay dùng');
-            return `
+            return `${headerHtml}
                 <article class="idiom-card">
                     <div class="idiom-card-top">
                         <span class="idiom-topic-tag">${escapeText(it.topic_vi || '')}</span>
